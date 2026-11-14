@@ -1,4 +1,5 @@
 import mdx from "@next/mdx";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const withMDX = mdx({
   extension: /\.mdx?$/,
@@ -9,6 +10,7 @@ const withMDX = mdx({
 const nextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   transpilePackages: ["next-mdx-remote"],
+  poweredByHeader: false,
 
   // Compressão gzip/brotli de responses
   compress: true,
@@ -17,29 +19,22 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: "/images/(.*)",
+        source: "/images/:path*",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            // Public assets keep fast repeat visits, but their filenames are not
+            // content-hashed; a bounded TTL prevents stale images after an update.
+            value: "public, max-age=604800, stale-while-revalidate=86400",
           },
         ],
       },
       {
-        source: "/_next/static/(.*)",
+        source: "/favicon.ico",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
-        source: "/(.*\\.webp|.*\\.jpg|.*\\.png|.*\\.ico|.*\\.svg|.*\\.woff2)",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
           },
         ],
       },
@@ -49,9 +44,13 @@ const nextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            value:
+              "accelerometer=(), autoplay=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), usb=(), web-share=()",
           },
         ],
       },
@@ -63,9 +62,20 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     // Tamanhos alinhados com breakpoints reais do layout
     deviceSizes: [390, 560, 768, 1024, 1280, 1920],
-    imageSizes: [64, 128, 256, 384, 640, 800],
-    minimumCacheTTL: 31536000,
+    // Fixed-size variants must remain smaller than the smallest device width,
+    // otherwise they only expand the optimizer cache without improving output.
+    imageSizes: [64, 128, 256, 384],
+    // The source images are served with the same bounded cache policy above.
+    // Avoid a year-long optimizer cache because it cannot be purged per image.
+    minimumCacheTTL: 604800,
+    qualities: [60, 75, 85],
     dangerouslyAllowSVG: false,
+    localPatterns: [
+      {
+        pathname: "/images/**",
+        search: "",
+      },
+    ],
     remotePatterns: [
       {
         protocol: "https",
@@ -91,4 +101,13 @@ const nextConfig = {
   },
 };
 
-export default withMDX(nextConfig);
+export default withSentryConfig(withMDX(nextConfig), {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  tunnelRoute: "/sentry-tunnel",
+  applicationKey: "personal-portfolio",
+  applicationKeyExcludeDependencies: true,
+});

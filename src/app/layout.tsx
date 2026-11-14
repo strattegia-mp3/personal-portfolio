@@ -13,14 +13,35 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
-import { Footer, Header, RouteGuard, Providers } from "@/components";
+import { Footer, Header, Providers } from "@/components";
 import { LanguageProvider } from "@/components/LanguageContext";
 import { ClientOnlyWidgets } from "@/components/client/ClientOnlyWidgets";
+import type { SearchEntry } from "@/components/search/types";
 import { baseURL, effects, fonts, style, dataStyle, home } from "@/resources";
-import { getPosts } from "@/utils/utils";
+import { i18nContent } from "@/resources/content-i18n";
+import { getPosts, type MdxPost } from "@/utils/utils";
+import { requestLocale, requestNonce } from "@/utils/localeServer";
 import { Viewport } from "next";
 
 const OG_IMAGE = "/images/og/about.webp";
+
+function toSearchEntries(posts: readonly MdxPost[]): SearchEntry[] {
+  return posts.map(({ slug, metadata }) => ({
+    slug,
+    metadata: {
+      title: metadata.title,
+      title_pt: metadata.title_pt,
+      title_en: metadata.title_en,
+      summary: metadata.summary,
+      summary_pt: metadata.summary_pt,
+      summary_en: metadata.summary_en,
+      tag: metadata.tag,
+      tag_pt: metadata.tag_pt,
+      tag_en: metadata.tag_en,
+      draft: metadata.draft,
+    },
+  }));
+}
 
 const themeScript = `
   (function() {
@@ -99,11 +120,12 @@ export async function generateMetadata() {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const [locale, nonce] = await Promise.all([requestLocale(), requestNonce()]);
   return (
     <Flex
       suppressHydrationWarning
       as="html"
-      lang="pt-BR"
+      lang={locale === "pt" ? "pt-BR" : "en-US"}
       fillWidth
       className={classNames(
         fonts.heading.variable,
@@ -115,9 +137,9 @@ export default async function RootLayout({
       <head>
         <script
           id="theme-init"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: themeScript }}
         />
-        <link rel="preload" as="image" href="/images/avatars/victor.webp" />
         {/* RSS feeds */}
         <link
           rel="alternate"
@@ -133,7 +155,7 @@ export default async function RootLayout({
         />
       </head>
       <Providers>
-        <LanguageProvider>
+        <LanguageProvider initialLanguage={locale} content={i18nContent[locale]}>
           <Column
             as="body"
             background="page"
@@ -198,26 +220,34 @@ export default async function RootLayout({
             <Header />
             <Flex zIndex={0} fillWidth padding="l" horizontal="center" flex={1}>
               <Flex horizontal="center" fillWidth minHeight="0">
-                <RouteGuard>{children}</RouteGuard>
+                {children}
               </Flex>
             </Flex>
             <Footer />
             <ClientOnlyWidgets
-              posts={getPosts(["src", "app", "blog", "posts"])}
-              projects={getPosts(["src", "app", "work", "projects"])}
+              posts={toSearchEntries(
+                getPosts(["src", "app", "blog", "posts"]),
+              )}
+              projects={toSearchEntries(
+                getPosts(["src", "app", "work", "projects"]),
+              )}
             />
             {process.env.NODE_ENV === "production" && (
               <>
                 <Analytics />
                 <SpeedInsights />
                 {process.env.NEXT_PUBLIC_GA_ID && (
-                  <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+                  <GoogleAnalytics
+                    gaId={process.env.NEXT_PUBLIC_GA_ID}
+                    nonce={nonce}
+                  />
                 )}
                 {process.env.NEXT_PUBLIC_ADSENSE_CLIENT && (
                   <Script
                     src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`}
                     strategy="afterInteractive"
                     crossOrigin="anonymous"
+                    nonce={nonce}
                   />
                 )}
               </>
