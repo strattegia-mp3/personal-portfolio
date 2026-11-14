@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/LanguageContext";
 import {
   Flex,
@@ -29,10 +29,14 @@ const KONAMI_CODE = [
   "a",
 ];
 
-export const KonamiCode = () => {
+export const KonamiCode = ({
+  initiallyOpen = false,
+}: {
+  initiallyOpen?: boolean;
+}) => {
   const { currentLanguage } = useLanguage();
-  const [inputHistory, setInputHistory] = useState<string[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
+  const inputHistory = useRef<string[]>([]);
+  const [isOpen, setIsOpen] = useState(initiallyOpen);
 
   const t = {
     pt: {
@@ -55,7 +59,7 @@ export const KonamiCode = () => {
         <>
           You found the secret code!
           <br />
-          As a true duelist, you know the game isn't over until the last life
+          As a true duelist, you know the game isn&apos;t over until the last life
           point hits zero.
         </>
       ),
@@ -63,26 +67,7 @@ export const KonamiCode = () => {
     },
   }[currentLanguage];
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (["INPUT", "TEXTAREA"].includes(target.tagName)) return;
-
-      setInputHistory((prev) => {
-        const newHistory = [...prev, e.key].slice(-KONAMI_CODE.length);
-        if (JSON.stringify(newHistory) === JSON.stringify(KONAMI_CODE)) {
-          triggerEasterEgg();
-          return [];
-        }
-        return newHistory;
-      });
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const triggerEasterEgg = () => {
+  const triggerEasterEgg = useCallback(() => {
     setIsOpen(true);
     if (typeof confetti === "function") {
       confetti({
@@ -93,7 +78,25 @@ export const KonamiCode = () => {
         zIndex: 10005,
       });
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (["INPUT", "TEXTAREA"].includes(target.tagName)) return;
+
+      inputHistory.current = [...inputHistory.current, e.key].slice(
+        -KONAMI_CODE.length,
+      );
+      if (JSON.stringify(inputHistory.current) === JSON.stringify(KONAMI_CODE)) {
+        inputHistory.current = [];
+        triggerEasterEgg();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [triggerEasterEgg]);
 
   const handleClose = () => {
     setIsOpen(false);

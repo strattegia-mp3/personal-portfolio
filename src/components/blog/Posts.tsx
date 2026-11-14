@@ -11,13 +11,17 @@ export interface PostData {
     title_pt?: string;
     title_en?: string;
     summary: string;
+    summary_pt?: string;
+    summary_en?: string;
     image?: string;
     tag?: string;
     tag_pt?: string;
     tag_en?: string;
-    [key: string]: any;
+    highlight?: boolean | "true" | "false";
+    draft?: boolean;
+    [key: string]: unknown;
   };
-  content?: string;
+  readTime: number;
 }
 
 interface PostsProps {
@@ -41,11 +45,11 @@ export function Posts({
 }: PostsProps) {
   const safePosts = posts || [];
 
-  let filteredBlogs = exclude.length
+  const filteredBlogs = exclude.length
     ? safePosts.filter((post) => !exclude.includes(post.slug))
     : safePosts;
 
-  const sortedBlogs = filteredBlogs.sort((a, b) => {
+  const sortedBlogs = [...filteredBlogs].sort((a, b) => {
     return (
       new Date(b.metadata.publishedAt).getTime() -
       new Date(a.metadata.publishedAt).getTime()

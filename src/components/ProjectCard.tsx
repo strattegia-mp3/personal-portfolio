@@ -20,7 +20,7 @@ interface ProjectCardProps {
   title: string;
   titlePt?: string;
   titleEn?: string;
-  content: string;
+  hasCaseStudy: boolean;
   description: string;
   descriptionPt?: string;
   descriptionEn?: string;
@@ -36,7 +36,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   title,
   titlePt,
   titleEn,
-  content,
+  hasCaseStudy,
   description,
   descriptionPt,
   descriptionEn,
@@ -230,7 +230,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
         {(avatars?.length > 0 ||
           displayDescription?.trim() ||
-          content?.trim()) && (
+          hasCaseStudy) && (
           <Column flex={7} gap="16">
             {avatars?.length > 0 && (
               <AvatarGroup avatars={avatars} size="m" reverse />
@@ -247,7 +247,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             )}
 
             <Flex gap="24" wrap>
-              {content?.trim() && (
+              {hasCaseStudy && (
                 <SmartLink
                   suffixIcon="arrowRight"
                   style={{ margin: "0", width: "fit-content" }}

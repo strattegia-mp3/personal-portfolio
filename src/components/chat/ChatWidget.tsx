@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, useId, memo } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  useId,
+  memo,
+} from "react";
 import { createPortal } from "react-dom";
 import { useChat } from "@ai-sdk/react";
 import ReactMarkdown from "react-markdown";
@@ -71,10 +78,13 @@ const Chips = memo(function Chips({ onSelect, suggestions }: ChipsProps) {
 });
 
 /* ─── Main ChatWidget ────────────────────────────────────────────────── */
-export default function ChatWidget() {
+export default function ChatWidget({
+  initiallyOpen = false,
+}: {
+  initiallyOpen?: boolean;
+}) {
   const [portalNode, setPortalNode] = useState<HTMLElement | null>(null);
-  const [open, setOpen] = useState(false);
-  const [announced, setAnnounced] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   const [tooltipDismissed, setTooltipDismissed] = useState(false);
 
   const { content } = useLanguage();
@@ -82,10 +92,16 @@ export default function ChatWidget() {
 
   const [currentSuggestions, setCurrentSuggestions] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
   const labelId = useId();
+
+  const closeChat = useCallback(() => {
+    setOpen(false);
+    requestAnimationFrame(() => fabRef.current?.focus());
+  }, []);
 
   // ── Swipe-to-dismiss (apenas no drag handle/header) ──────────────────
   const swipeStartY = useRef<number | null>(null);
@@ -108,14 +124,25 @@ export default function ChatWidget() {
     }
   }, []);
 
+  // ── Sugestões aleatórias ao abrir ────────────────────────────────────
+  useEffect(() => {
+    if (!open || !t.suggestions) return;
+
+    const frame = requestAnimationFrame(() => {
+      const shuffled = [...t.suggestions].sort(() => 0.5 - Math.random());
+      setCurrentSuggestions(shuffled.slice(0, 3));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, t.suggestions]);
+
   const handleDragEnd = useCallback(() => {
     if (swipeOffset > 100) {
-      setOpen(false);
+      closeChat();
     }
     setSwipeOffset(0);
     swipeStartY.current = null;
     isDraggingHandle.current = false;
-  }, [swipeOffset]);
+  }, [closeChat, swipeOffset]);
 
   // ── Auto-dismiss tooltip após 5.5s ──
   useEffect(() => {
@@ -137,19 +164,12 @@ export default function ChatWidget() {
       pointer-events: none !important;
     `;
     document.body.appendChild(rootNode);
-    setPortalNode(rootNode);
+    const frame = requestAnimationFrame(() => setPortalNode(rootNode));
     return () => {
+      cancelAnimationFrame(frame);
       if (rootNode.parentNode) rootNode.parentNode.removeChild(rootNode);
     };
   }, []);
-
-  // ── Sugestões aleatórias ao abrir ────────────────────────────────────
-  useEffect(() => {
-    if (open && t.suggestions) {
-      const shuffled = [...t.suggestions].sort(() => 0.5 - Math.random());
-      setCurrentSuggestions(shuffled.slice(0, 3));
-    }
-  }, [open, t.suggestions]);
 
   // ── Bloqueio de scroll da página quando o chat está aberto (mobile) ──
   useEffect(() => {
@@ -216,19 +236,18 @@ export default function ChatWidget() {
   useEffect(() => {
     if (open) {
       const timer = setTimeout(() => inputRef.current?.focus(), 150);
-      if (!announced) setAnnounced(true);
       return () => clearTimeout(timer);
     }
-  }, [open, announced]);
+  }, [open]);
 
   // ── Fechar com Escape ──────────────────────────────────────────────────
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && open) setOpen(false);
+      if (e.key === "Escape" && open) closeChat();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [closeChat, open]);
 
   const sendSuggestion = useCallback(
     (q: string) => {
@@ -239,7 +258,7 @@ export default function ChatWidget() {
   );
 
   const handleOpen = useCallback(() => setOpen((v) => !v), []);
-  const handleClose = useCallback(() => setOpen(false), []);
+  const handleClose = closeChat;
 
   const isEmpty = messages.length === 0;
 
@@ -269,6 +288,7 @@ export default function ChatWidget() {
           <div className={styles.tooltipBubble}>{t.fabTooltip}</div>
         )}
         <button
+          ref={fabRef}
           className={styles.fab}
           onClick={handleOpen}
           aria-label={open ? t.close : t.fab}

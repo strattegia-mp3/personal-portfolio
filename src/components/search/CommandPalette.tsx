@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import {
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import Fuse from "fuse.js";
@@ -19,19 +26,33 @@ interface SearchItem {
 interface CommandPaletteProps {
   posts: SearchItem[];
   projects: SearchItem[];
+  initiallyOpen?: boolean;
 }
 
-export function CommandPalette({ posts, projects }: CommandPaletteProps) {
+export function CommandPalette({
+  posts,
+  projects,
+  initiallyOpen = false,
+}: CommandPaletteProps) {
   const router = useRouter();
   const { currentLanguage } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
-  const [isMac, setIsMac] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  const isMac = useSyncExternalStore(
+    () => () => {},
+    () => navigator.userAgent.toUpperCase().includes("MAC"),
+    () => false,
+  );
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   const t =
     currentLanguage === "pt"
@@ -53,12 +74,6 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
           posts: "Posts",
           projects: "Projects",
         };
-
-  // Detecta plataforma e confirma montagem no cliente
-  useEffect(() => {
-    setIsMac(navigator.userAgent.toUpperCase().indexOf("MAC") >= 0);
-    setMounted(true);
-  }, []);
 
   const allItems = useMemo(() => [...posts, ...projects], [posts, projects]);
 
@@ -84,19 +99,36 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
       .slice(0, 10);
   }, [query, fuse, allItems]);
 
+  const togglePalette = useCallback(() => {
+    setOpen((previouslyOpen) => {
+      const nextOpen = !previouslyOpen;
+      if (nextOpen) {
+        openerRef.current = document.activeElement as HTMLElement | null;
+        setQuery("");
+        setActiveIdx(0);
+      }
+      return nextOpen;
+    });
+  }, []);
+
+  const closePalette = useCallback(() => {
+    setOpen(false);
+    requestAnimationFrame(() => openerRef.current?.focus());
+  }, []);
+
   // ── Listener único para ⌘K / Ctrl+K e open-search ──────────────────
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((prev) => !prev);
+        togglePalette();
       }
       if (e.key === "Escape") {
-        setOpen(false);
+        closePalette();
       }
     }
     function onCustomOpen() {
-      setOpen((prev) => !prev);
+      togglePalette();
     }
 
     window.addEventListener("keydown", onKey);
@@ -105,13 +137,11 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("open-search", onCustomOpen);
     };
-  }, []); // array vazio — listeners registrados uma vez, nunca desmontam
+  }, [closePalette, togglePalette]);
 
   // ── Foca o input e limpa a query ao abrir ────────────────────────────
   useEffect(() => {
     if (open) {
-      setQuery("");
-      setActiveIdx(0);
       requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
@@ -127,10 +157,10 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
         setActiveIdx((i) => Math.max(i - 1, 0));
       } else if (e.key === "Enter" && results[activeIdx]) {
         router.push(results[activeIdx].href);
-        setOpen(false);
+        closePalette();
       }
     },
-    [results, activeIdx, router],
+    [results, activeIdx, router, closePalette],
   );
 
   // ── Scroll do item ativo para dentro da viewport ─────────────────────
@@ -148,7 +178,7 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
     <div
       className={`${styles.backdrop} ${open ? styles.backdropOpen : ""}`}
       onClick={(e) => {
-        if (e.target === e.currentTarget) setOpen(false);
+        if (e.target === e.currentTarget) closePalette();
       }}
       role="dialog"
       aria-modal="true"
@@ -183,6 +213,12 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
               setActiveIdx(0);
             }}
             onKeyDown={onKeyDown}
+            role="combobox"
+            aria-controls="search-results"
+            aria-expanded={open}
+            aria-activedescendant={
+              results[activeIdx] ? `search-result-${results[activeIdx].slug}` : undefined
+            }
             autoComplete="off"
             spellCheck={false}
           />
@@ -198,13 +234,18 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
               ×
             </button>
           )}
-          <kbd className={styles.escKbd} onClick={() => setOpen(false)}>
+          <button
+            type="button"
+            className={styles.escKbd}
+            onClick={closePalette}
+            aria-label={t.esc}
+          >
             Esc
-          </kbd>
+          </button>
         </div>
 
         {/* Results */}
-        <ul ref={listRef} className={styles.results} role="listbox">
+        <ul id="search-results" ref={listRef} className={styles.results} role="listbox">
           {results.length === 0 && (
             <li className={styles.empty}>{t.noResults}</li>
           )}
@@ -224,7 +265,7 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
                     onHover={() => setActiveIdx(idx)}
                     onSelect={() => {
                       router.push(item.href);
-                      setOpen(false);
+                      closePalette();
                     }}
                   />
                 );
@@ -291,6 +332,7 @@ function ResultItem({
 }) {
   return (
     <li
+      id={`search-result-${item.slug}`}
       className={`${styles.item} ${active ? styles.itemActive : ""}`}
       role="option"
       aria-selected={active}

@@ -1,23 +1,13 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import type { PostData } from "@/components/blog/Posts";
-import type { ProjectData } from "@/components/work/Projects";
-import { CommandPaletteWrapper } from "@/components/search/CommandPaletteWrapper";
-
-const KonamiWrapper = dynamic(
-  () => import("@/components/konamiCode/KonamiWrapper"),
-  { ssr: false, loading: () => null },
-);
-
-const ChatWrapper = dynamic(() => import("@/components/chat/ChatWrapper"), {
-  ssr: false,
-  loading: () => null,
-});
+import ChatWrapper from "@/components/chat/ChatWrapper";
+import KonamiWrapper from "@/components/konamiCode/KonamiWrapper";
+import { SearchLauncher } from "@/components/search/SearchLauncher";
+import type { SearchEntry } from "@/components/search/types";
 
 interface ClientOnlyWidgetsProps {
-  posts?: PostData[];
-  projects?: ProjectData[];
+  posts?: SearchEntry[];
+  projects?: SearchEntry[];
 }
 
 export function ClientOnlyWidgets({
@@ -28,7 +18,7 @@ export function ClientOnlyWidgets({
     <>
       <KonamiWrapper />
       <ChatWrapper />
-      <CommandPaletteWrapper posts={posts} projects={projects} />
+      <SearchLauncher posts={posts} projects={projects} />
     </>
   );
 }

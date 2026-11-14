@@ -1,15 +1,11 @@
 import { IconType } from "react-icons";
 
 import {
-  HiArrowUpRight,
   HiOutlineLink,
   HiArrowTopRightOnSquare,
   HiEnvelope,
   HiCalendarDays,
   HiArrowRight,
-  HiOutlineEye,
-  HiOutlineEyeSlash,
-  HiOutlineDocument,
   HiOutlineGlobeAsiaAustralia,
   HiOutlineRocketLaunch,
 } from "react-icons/hi2";
@@ -34,17 +30,8 @@ import {
 } from "react-icons/si";
 
 import {
-  FaDiscord,
   FaGithub,
   FaLinkedin,
-  FaXTwitter,
-  FaThreads,
-  FaInstagram,
-  FaFacebook,
-  FaPinterest,
-  FaWhatsapp,
-  FaReddit,
-  FaTelegram,
   FaGears,
   FaCubes,
   FaPuzzlePiece,
@@ -54,9 +41,7 @@ import {
 import {
   BiChart,
   BiChat,
-  BiCloud,
   BiCode,
-  BiLock,
   BiLogoGithub,
   BiLogoJavascript,
   BiLogoTypescript,
@@ -72,7 +57,6 @@ import { HiOutlineLightningBolt } from "react-icons/hi";
 import { MdTerminal } from "react-icons/md";
 
 export const iconLibrary: Record<string, IconType> = {
-  arrowUpRight: HiArrowUpRight,
   arrowRight: HiArrowRight,
   email: HiEnvelope,
   globe: HiOutlineGlobeAsiaAustralia,
@@ -83,21 +67,13 @@ export const iconLibrary: Record<string, IconType> = {
   calendar: HiCalendarDays,
   home: PiHouseDuotone,
   gallery: PiImageDuotone,
-  discord: FaDiscord,
-  eye: HiOutlineEye,
-  eyeOff: HiOutlineEyeSlash,
   github: FaGithub,
   githubAlt: BiLogoGithub,
   linkedin: FaLinkedin,
-  x: FaXTwitter,
-  twitter: FaXTwitter,
-  threads: FaThreads,
   arrowUpRightFromSquare: HiArrowTopRightOnSquare,
-  document: HiOutlineDocument,
   rocket: HiOutlineRocketLaunch,
   javascript: BiLogoJavascript,
   typescript: BiLogoTypescript,
-  cloud: BiCloud,
   code: BiCode,
   server: BiServer,
   database: BsDatabase,
@@ -115,7 +91,6 @@ export const iconLibrary: Record<string, IconType> = {
   robot: FaRobot,
   terminal: MdTerminal,
   gears: FaGears,
-  lock: BiLock,
   wifi: BiWifi,
   cubes: FaCubes,
   user: BiUser,
@@ -123,12 +98,6 @@ export const iconLibrary: Record<string, IconType> = {
   lightning: HiOutlineLightningBolt,
   chat: BiChat,
   puzzle: FaPuzzlePiece,
-  facebook: FaFacebook,
-  pinterest: FaPinterest,
-  whatsapp: FaWhatsapp,
-  reddit: FaReddit,
-  telegram: FaTelegram,
-  instagram: FaInstagram,
   rss: FaSquareRss
 };
 

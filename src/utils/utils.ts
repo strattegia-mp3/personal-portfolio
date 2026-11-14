@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { cache } from "react";
+import { readingTime } from "./readingTime";
 
 export type Team = {
   name: string;
@@ -24,7 +25,30 @@ export type PostMetadata = {
   tag_pt?: string;
   tag_en?: string;
   draft?: boolean;
+  // Frontmatter is authored in MDX and may contain custom fields per post.
   [key: string]: any;
+};
+
+export type MdxPost = {
+  metadata: PostMetadata;
+  slug: string;
+  content: string;
+};
+
+/**
+ * Data safe to cross the Server Component boundary for blog listing cards.
+ * The MDX source stays on the server; only its derived reading time is sent.
+ */
+export type PostListItem = Omit<MdxPost, "content"> & {
+  readTime: number;
+};
+
+/**
+ * Data safe to cross the Server Component boundary for project listing cards.
+ * `hasCaseStudy` replaces the previous transfer of the entire MDX body.
+ */
+export type ProjectListItem = Omit<MdxPost, "content"> & {
+  hasCaseStudy: boolean;
 };
 
 const getMDXFiles = (dir: string) => {
@@ -68,8 +92,7 @@ const getMDXData = (dir: string) => {
   });
 
   return posts.filter(
-    (post): post is { metadata: PostMetadata; slug: string; content: string } =>
-      post !== null && !post.metadata.draft,
+    (post): post is MdxPost => post !== null && !post.metadata.draft,
   );
 };
 
@@ -79,3 +102,19 @@ export const getPosts = cache(
     return getMDXData(postsDir);
   },
 );
+
+export function toPostListItems(posts: readonly MdxPost[]): PostListItem[] {
+  return posts.map(({ content, ...post }) => ({
+    ...post,
+    readTime: readingTime(content),
+  }));
+}
+
+export function toProjectListItems(
+  posts: readonly MdxPost[],
+): ProjectListItem[] {
+  return posts.map(({ content, ...post }) => ({
+    ...post,
+    hasCaseStudy: Boolean(content.trim()),
+  }));
+}
