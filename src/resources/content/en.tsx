@@ -30,7 +30,7 @@ export const en: ContentTranslation = {
     ),
     subline: (
       <>
-        Hi, I'm Victor. Founder of MythMirror and a Full Stack Developer
+        Hi, I&apos;m Victor. Founder of MythMirror and a Full Stack Developer
         passionate about solving real-world problems. I combine robust software
         engineering with strategic vision to create solutions that transform
         lives.
@@ -72,7 +72,7 @@ export const en: ContentTranslation = {
           <br />
           <br />
           My technical foundation was built at CEMI Gama, where I won 1st Place
-          in the "Entrepreneur of the Future" award (Sebrae-2022) and excelled
+          in the &quot;Entrepreneur of the Future&quot; award (Sebrae-2022) and excelled
           in robotics. Today, I deepen my knowledge in AI, Cybersecurity, and
           Software Architecture.
         </>

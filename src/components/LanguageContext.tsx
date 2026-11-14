@@ -3,51 +3,57 @@
 import React, {
   createContext,
   useContext,
-  useState,
-  useEffect,
   ReactNode,
 } from "react";
-import {
-  i18nContent,
+import { usePathname, useRouter } from "next/navigation";
+import type {
   AvailableLanguages,
   ContentTranslation,
 } from "@/resources/content-i18n";
+import { Locale, localeFromPathname, localizePath } from "@/utils/locale";
 
 interface LanguageContextType {
   currentLanguage: AvailableLanguages;
   toggleLanguage: () => void;
   content: ContentTranslation;
+  localePath: (path: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(
   undefined
 );
 
-// Provider
-export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [currentLanguage, setCurrentLanguage] =
-    useState<AvailableLanguages>("en");
+interface LanguageProviderProps {
+  children: ReactNode;
+  initialLanguage: AvailableLanguages;
+  content: ContentTranslation;
+}
 
-  useEffect(() => {
-    const savedLanguage = localStorage.getItem(
-      "portfolio-language"
-    ) as AvailableLanguages;
-    if (savedLanguage && (savedLanguage === "pt" || savedLanguage === "en")) {
-      setCurrentLanguage(savedLanguage);
-    }
-  }, []);
+// The active translation is selected on the server. The client only keeps
+// route navigation behavior, avoiding the import of every locale in this bundle.
+export const LanguageProvider = ({
+  children,
+  initialLanguage,
+  content,
+}: LanguageProviderProps) => {
+  const pathname = usePathname() ?? "/";
+  const router = useRouter();
+  const currentLanguage = localeFromPathname(pathname) ?? initialLanguage;
 
   const toggleLanguage = () => {
     const newLanguage = currentLanguage === "en" ? "pt" : "en";
-    setCurrentLanguage(newLanguage);
-    localStorage.setItem("portfolio-language", newLanguage);
+    document.cookie = `portfolio-language=${newLanguage}; path=/; max-age=31536000; samesite=lax`;
+    router.push(localizePath(pathname, newLanguage as Locale));
   };
-
-  const content = i18nContent[currentLanguage];
 
   return (
     <LanguageContext.Provider
-      value={{ currentLanguage, toggleLanguage, content }}
+      value={{
+        currentLanguage,
+        toggleLanguage,
+        content,
+        localePath: (path) => localizePath(path, currentLanguage as Locale),
+      }}
     >
       {children}
     </LanguageContext.Provider>

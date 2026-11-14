@@ -1,28 +1,20 @@
-"use client";
-
-import { Column, Heading, Schema, Text } from "@once-ui-system/core";
+import { Column, Heading, RevealFx, Schema, Text } from "@once-ui-system/core";
 import { baseURL } from "@/resources";
-import { useLanguage } from "@/components/LanguageContext";
 import { Posts, PostData } from "@/components/blog/Posts";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
-import dynamic from "next/dynamic";
-
-const RevealFx = dynamic(() =>
-  import("@once-ui-system/core").then((mod) => mod.RevealFx),
-);
-
-const Mailchimp = dynamic(() =>
-  import("@/components").then((mod) => mod.Mailchimp),
-);
+import { Mailchimp } from "@/components/Mailchimp";
+import type { ContentTranslation } from "@/resources/content-i18n";
+import type { Locale } from "@/utils/locale";
 
 const OG_IMAGE = "/images/og/about.webp";
 
 interface BlogViewProps {
   posts: PostData[];
+  content: ContentTranslation;
+  locale: Locale;
 }
 
-export default function BlogView({ posts }: BlogViewProps) {
-  const { content, currentLanguage } = useLanguage();
+export default function BlogView({ posts, content, locale }: BlogViewProps) {
   const { blog, person } = content;
 
   // Encontra o post marcado com highlight e separa do resto para impedir
@@ -110,7 +102,7 @@ export default function BlogView({ posts }: BlogViewProps) {
               {normalPosts.length > 2 && (
                 <>
                   <Heading as="h2" variant="heading-strong-xl" marginLeft="l">
-                    {currentLanguage === "pt"
+                    {locale === "pt"
                       ? "Artigos anteriores"
                       : "Earlier posts"}
                   </Heading>
@@ -135,7 +127,7 @@ export default function BlogView({ posts }: BlogViewProps) {
               {normalPosts.length > 3 && (
                 <>
                   <Heading as="h2" variant="heading-strong-xl" marginLeft="l">
-                    {currentLanguage === "pt"
+                    {locale === "pt"
                       ? "Artigos anteriores"
                       : "Earlier posts"}
                   </Heading>

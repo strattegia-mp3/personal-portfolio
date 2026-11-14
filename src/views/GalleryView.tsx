@@ -1,14 +1,7 @@
-"use client";
-
-import { Media, MasonryGrid, Schema } from "@once-ui-system/core";
-import { useLanguage } from "@/components/LanguageContext";
+import { Media, MasonryGrid, RevealFx, Schema } from "@once-ui-system/core";
 import { baseURL } from "@/resources";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
-import dynamic from "next/dynamic";
-
-const RevealFx = dynamic(() =>
-  import("@once-ui-system/core").then((mod) => mod.RevealFx),
-);
+import type { ContentTranslation } from "@/resources/content-i18n";
 
 const OG_IMAGE = "/images/og/about.webp";
 
@@ -18,8 +11,11 @@ interface GalleryImage {
   orientation: "horizontal" | "vertical" | "square" | string;
 }
 
-export default function GalleryView() {
-  const { content } = useLanguage();
+export default function GalleryView({
+  content,
+}: {
+  content: ContentTranslation;
+}) {
   const { gallery, person } = content;
 
   return (
@@ -59,7 +55,9 @@ export default function GalleryView() {
             >
               <Media
                 enlarge
-                priority={index < 6}
+                // Only the first visible image competes for the initial viewport.
+                // The remaining images keep native lazy loading to protect the LCP.
+                priority={index === 0}
                 sizes="(max-width: 560px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 radius="l"
                 aspectRatio={ratio}

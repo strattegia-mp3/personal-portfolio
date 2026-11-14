@@ -1,25 +1,34 @@
-import { getPosts } from "@/utils/utils";
+import { getPosts, toPostListItems, toProjectListItems } from "@/utils/utils";
 import HomeView from "@/views/HomeView";
-import { home, baseURL, person, about } from "@/resources";
+import { baseURL, person, about } from "@/resources";
+import { i18nContent } from "@/resources/content-i18n";
+import { localeAlternates, localizedPath, requestLocale } from "@/utils/localeServer";
 import { Meta, Schema } from "@once-ui-system/core";
 import { generateOGUrl } from "@/utils/generateOGUrl";
 
 export async function generateMetadata() {
-  return Meta.generate({
-    title: home.seoTitle,
-    description: home.description,
-    baseURL,
-    path: home.path,
-    image: generateOGUrl({
-      baseURL,
-      title: home.title,
+  const locale = await requestLocale();
+  const { home } = i18nContent[locale];
+  return {
+    ...Meta.generate({
+      title: home.seoTitle,
       description: home.description,
-      type: "page",
+      baseURL,
+      path: localizedPath(home.path, locale),
+      image: generateOGUrl({
+        baseURL,
+        title: home.title,
+        description: home.description,
+        type: "page",
+      }),
     }),
-  });
+    alternates: localeAlternates(home.path),
+  };
 }
 
-export default function Home() {
+export default async function Home() {
+  const locale = await requestLocale();
+  const { home } = i18nContent[locale];
   const rawProjectPosts = getPosts(["src", "app", "work", "projects"]);
   const rawBlogPosts = getPosts(["src", "app", "blog", "posts"]);
 
@@ -43,15 +52,15 @@ export default function Home() {
   });
 
   const jsonLd = {
-    as: "webPage" as "webPage",
+    as: "webPage" as const,
     baseURL: baseURL,
-    path: home.path,
+    path: localizedPath(home.path, locale),
     title: home.title,
     description: home.description,
     image: ogImage,
     author: {
       name: person.name,
-      url: `${baseURL}${about.path}`,
+      url: `${baseURL}${localizedPath(about.path, locale)}`,
       image: `${baseURL}${person.avatar}`,
     },
   };
@@ -59,7 +68,12 @@ export default function Home() {
   return (
     <>
       <Schema {...jsonLd} />
-      <HomeView blogPosts={sortedBlogPosts} projectPosts={sortedProjects} />
+      <HomeView
+        blogPosts={toPostListItems(sortedBlogPosts)}
+        projectPosts={toProjectListItems(sortedProjects)}
+        content={i18nContent[locale]}
+        locale={locale}
+      />
     </>
   );
 }

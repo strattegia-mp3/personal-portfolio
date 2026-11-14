@@ -72,7 +72,7 @@ export const pt: ContentTranslation = {
           <br />
           <br />
           Minha base técnica foi construída no CEMI Gama, onde conquistei o 1º
-          lugar no "Empreendedor do Futuro" (Sebrae-2022) e destaque em
+          lugar no &quot;Empreendedor do Futuro&quot; (Sebrae-2022) e destaque em
           robótica. Hoje, aprofundo-me em IA, Segurança Cibernética e
           Arquitetura de Software.
         </>

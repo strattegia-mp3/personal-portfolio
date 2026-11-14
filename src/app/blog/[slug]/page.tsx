@@ -9,11 +9,10 @@ import {
   SmartLink,
   Avatar,
   Media,
-  Line,
 } from "@once-ui-system/core";
 import { baseURL, about, blog, person } from "@/resources";
 import { formatDate } from "@/utils/formatDate";
-import { getPosts } from "@/utils/utils";
+import { getPosts, toPostListItems } from "@/utils/utils";
 import { generateOGUrl } from "@/utils/generateOGUrl";
 import { readingTime } from "@/utils/readingTime";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
@@ -28,6 +27,7 @@ import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
 import { AdUnit } from "@/components/ads/AdUnit";
 import { StickyAd } from "@/components/ads/StickyAd";
 import { I18nHeadingNav } from "@/components/blog/I18nHeadingNav";
+import { localeAlternates, localizedPath, requestLocale } from "@/utils/localeServer";
 import {
   BlogLabel,
   NoMorePostsMessage,
@@ -54,27 +54,35 @@ export async function generateMetadata({
     : routeParams.slug || "";
 
   const posts = getPosts(["src", "app", "blog", "posts"]);
-  let post = posts.find((post) => post.slug === slugPath);
+  const post = posts.find((post) => post.slug === slugPath);
 
   if (!post) return {};
 
-  return Meta.generate({
-    title: post.metadata.title,
-    description: post.metadata.summary,
-    baseURL: baseURL,
-    image: generateOGUrl({
-      baseURL,
-      title: post.metadata.title,
-      description: post.metadata.summary,
-      type: "blog",
-      tag: post.metadata.tag,
-      date: post.metadata.publishedAt
-        ? formatDate(post.metadata.publishedAt)
-        : undefined,
-      readTime: readingTime(post.content),
+  const locale = await requestLocale();
+  const title = locale === "pt" ? post.metadata.title_pt ?? post.metadata.title : post.metadata.title_en ?? post.metadata.title;
+  const description = locale === "pt" ? post.metadata.summary_pt ?? post.metadata.summary : post.metadata.summary_en ?? post.metadata.summary;
+  const path = `${blog.path}/${post.slug}`;
+
+  return {
+    ...Meta.generate({
+      title,
+      description,
+      baseURL: baseURL,
+      image: generateOGUrl({
+        baseURL,
+        title,
+        description,
+        type: "blog",
+        tag: post.metadata.tag,
+        date: post.metadata.publishedAt
+          ? formatDate(post.metadata.publishedAt)
+          : undefined,
+        readTime: readingTime(post.content),
+      }),
+      path: localizedPath(path, locale),
     }),
-    path: `${blog.path}/${post.slug}`,
-  });
+    alternates: localeAlternates(path),
+  };
 }
 
 export default async function Blog({
@@ -93,6 +101,9 @@ export default async function Blog({
   if (!post) {
     notFound();
   }
+
+  const locale = await requestLocale();
+  const postPath = `${blog.path}/${post.slug}`;
 
   return (
     <Row fillWidth>
@@ -126,7 +137,7 @@ export default async function Blog({
           <Schema
             as="blogPosting"
             baseURL={baseURL}
-            path={`${blog.path}/${post.slug}`}
+            path={localizedPath(postPath, locale)}
             title={post.metadata.title}
             description={post.metadata.summary}
             datePublished={post.metadata.publishedAt}
@@ -139,7 +150,7 @@ export default async function Blog({
             }}
           />
           <Column maxWidth="s" gap="16" horizontal="center" align="center">
-            <SmartLink href="/blog">
+            <SmartLink href={localizedPath(blog.path, locale)}>
               <BlogLabel />
             </SmartLink>
             <Text
@@ -215,7 +226,7 @@ export default async function Blog({
 
           <ShareSection
             title={post.metadata.title}
-            url={`${baseURL}${blog.path}/${post.slug}`}
+            url={`${baseURL}${localizedPath(postPath, locale)}`}
           />
 
           {/* Ad placement 2 — after share, before related posts */}
@@ -230,7 +241,7 @@ export default async function Blog({
             {/* Verifica se existem outros posts para exibir */}
             {allPosts.filter((p) => p.slug !== post.slug).length > 0 ? (
               <Posts
-                posts={allPosts}
+                posts={toPostListItems(allPosts)}
                 exclude={[post.slug]}
                 range={[1, 2]}
                 columns="2"

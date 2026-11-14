@@ -2,6 +2,7 @@
 
 import { Column } from "@once-ui-system/core";
 import { ProjectCard } from "@/components";
+import { useLanguage } from "@/components/LanguageContext";
 
 export interface ProjectData {
   slug: string;
@@ -18,9 +19,12 @@ export interface ProjectData {
     link?: string;
     repository?: string;
     draft?: boolean;
-    [key: string]: any;
+    tag?: string;
+    tag_pt?: string;
+    tag_en?: string;
+    [key: string]: unknown;
   };
-  content: string;
+  hasCaseStudy: boolean;
 }
 
 interface ProjectsProps {
@@ -30,6 +34,7 @@ interface ProjectsProps {
 }
 
 export function Projects({ range, exclude, posts }: ProjectsProps) {
+  const { localePath } = useLanguage();
   // Filtra drafts e excluídos
   let displayedProjects = posts.filter(
     (post) => !post.metadata.draft && !(exclude && exclude.includes(post.slug)),
@@ -52,9 +57,9 @@ export function Projects({ range, exclude, posts }: ProjectsProps) {
     <Column fillWidth gap="xl" marginBottom="40" paddingX="l">
       {displayedProjects.map((post, index) => (
         <ProjectCard
-          priority={index < 2}
+          priority={index === 0}
           key={post.slug}
-          href={`/work/${post.slug}`}
+          href={localePath(`/work/${post.slug}`)}
           images={post.metadata.images}
           title={post.metadata.title}
           titlePt={post.metadata.title_pt}
@@ -62,7 +67,7 @@ export function Projects({ range, exclude, posts }: ProjectsProps) {
           description={post.metadata.summary}
           descriptionPt={post.metadata.summary_pt}
           descriptionEn={post.metadata.summary_en}
-          content={post.content}
+          hasCaseStudy={post.hasCaseStudy}
           avatars={
             post.metadata.team?.map((member) => ({ src: member.avatar })) || []
           }

@@ -1,60 +1,38 @@
-"use client";
-
 import {
   Heading,
   Text,
   Button,
-  Avatar,
   Column,
   Badge,
   Row,
   Line,
+  RevealFx,
 } from "@once-ui-system/core";
-import { useLanguage } from "@/components/LanguageContext";
 import { routes } from "@/resources";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import type { PostData } from "@/components/blog/Posts";
 import type { ProjectData } from "@/components/work/Projects";
-
-// ─── Conteúdo não-crítico: carregado fora do caminho inicial ─────────────────
-const Projects = dynamic(() =>
-  import("@/components/work/Projects").then((mod) => mod.Projects),
-);
-const Posts = dynamic(() =>
-  import("@/components/blog/Posts").then((mod) => mod.Posts),
-);
-const Mailchimp = dynamic(() =>
-  import("@/components").then((mod) => mod.Mailchimp),
-);
-
-// ─── RevealFx abaixo da dobra: carregado de forma lazy ──────────────────────
-const RevealFx = dynamic(() =>
-  import("@once-ui-system/core").then((mod) => mod.RevealFx),
-);
+import { Posts } from "@/components/blog/Posts";
+import { Projects } from "@/components/work/Projects";
+import { Mailchimp } from "@/components/Mailchimp";
+import type { ContentTranslation } from "@/resources/content-i18n";
+import { Locale, localizePath } from "@/utils/locale";
 
 interface HomeViewProps {
   blogPosts: PostData[];
   projectPosts: ProjectData[];
+  content: ContentTranslation;
+  locale: Locale;
 }
 
-export default function HomeView({ blogPosts, projectPosts }: HomeViewProps) {
-  const { content, currentLanguage } = useLanguage();
+export default function HomeView({
+  blogPosts,
+  projectPosts,
+  content,
+  locale,
+}: HomeViewProps) {
   const { home, about, person, blog } = content;
-
-  // ⚡ LÓGICA DE DESTAQUE: Garante que o post com "highlight: true"
-  // seja o primeiro a aparecer na Home.
-  const sortedBlogPosts = [...blogPosts].sort((a, b) => {
-    const aHighlight =
-      a.metadata.highlight === "true" || a.metadata.highlight === true;
-    const bHighlight =
-      b.metadata.highlight === "true" || b.metadata.highlight === true;
-
-    if (aHighlight && !bHighlight) return -1;
-    if (!aHighlight && bHighlight) return 1;
-    return 0;
-  });
 
   return (
     <Column maxWidth="m" gap="xl" paddingY="12" horizontal="center">
@@ -115,7 +93,7 @@ export default function HomeView({ blogPosts, projectPosts }: HomeViewProps) {
                 onBackground="neutral-strong"
                 textVariant="label-default-s"
                 arrow={false}
-                href={home.featured.href}
+                href={localizePath(home.featured.href, locale)}
               >
                 <Row paddingY="2">{home.featured.title}</Row>
               </Badge>
@@ -155,7 +133,7 @@ export default function HomeView({ blogPosts, projectPosts }: HomeViewProps) {
               <Button
                 id="about"
                 data-border="rounded"
-                href={about.path}
+                href={localizePath(about.path, locale)}
                 variant="secondary"
                 size="m"
                 weight="default"
@@ -168,7 +146,6 @@ export default function HomeView({ blogPosts, projectPosts }: HomeViewProps) {
                       alt="Victor Rocha"
                       width={32}
                       height={32}
-                      priority
                       style={{
                         marginLeft: "-0.75rem",
                         marginRight: "8px",
@@ -177,7 +154,7 @@ export default function HomeView({ blogPosts, projectPosts }: HomeViewProps) {
                     />
                   )}
 
-                  {currentLanguage === "pt" ? "Minha Jornada" : "My Journey"}
+                  {locale === "pt" ? "Minha Jornada" : "My Journey"}
                 </Row>
               </Button>
 
@@ -191,7 +168,7 @@ export default function HomeView({ blogPosts, projectPosts }: HomeViewProps) {
                   weight="default"
                   prefixIcon="calendar"
                 >
-                  {currentLanguage === "pt"
+                  {locale === "pt"
                     ? "Agendar conversa"
                     : "Schedule a call"}
                 </Button>

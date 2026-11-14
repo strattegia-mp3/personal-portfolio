@@ -1,20 +1,21 @@
 "use client";
 
-import type { PostData } from "@/components/blog/Posts";
-import type { ProjectData } from "@/components/work/Projects";
+import type { SearchEntry } from "./types";
 import { useLanguage } from "@/components/LanguageContext";
 import { CommandPalette } from "./CommandPalette";
 
 interface CommandPaletteWrapperProps {
-  posts: PostData[];
-  projects: ProjectData[];
+  posts: SearchEntry[];
+  projects: SearchEntry[];
+  initiallyOpen?: boolean;
 }
 
 export function CommandPaletteWrapper({
   posts,
   projects,
+  initiallyOpen = false,
 }: CommandPaletteWrapperProps) {
-  const { currentLanguage } = useLanguage();
+  const { currentLanguage, localePath } = useLanguage();
 
   const postItems = posts
     .filter((p) => !p.metadata.draft)
@@ -33,7 +34,7 @@ export function CommandPaletteWrapper({
         currentLanguage === "pt"
           ? (p.metadata.tag_pt ?? p.metadata.tag)
           : (p.metadata.tag_en ?? p.metadata.tag),
-      href: `/blog/${p.slug}`,
+      href: localePath(`/blog/${p.slug}`),
     }));
 
   const projectItems = projects
@@ -53,8 +54,14 @@ export function CommandPaletteWrapper({
         currentLanguage === "pt"
           ? (p.metadata.tag_pt ?? p.metadata.tag)
           : (p.metadata.tag_en ?? p.metadata.tag),
-      href: `/work/${p.slug}`,
+      href: localePath(`/work/${p.slug}`),
     }));
 
-  return <CommandPalette posts={postItems} projects={projectItems} />;
+  return (
+    <CommandPalette
+      posts={postItems}
+      projects={projectItems}
+      initiallyOpen={initiallyOpen}
+    />
+  );
 }

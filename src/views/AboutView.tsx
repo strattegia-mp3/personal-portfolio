@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import {
   Avatar,
@@ -16,22 +14,22 @@ import {
 } from "@once-ui-system/core";
 
 import { baseURL } from "@/resources";
-import { useLanguage } from "@/components/LanguageContext";
 import TableOfContents from "@/components/about/TableOfContents";
 import styles from "@/components/about/about.module.scss";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
 import { CVDownload } from "@/components/about/CVDownload";
-import dynamic from "next/dynamic";
-
-const GitHubActivity = dynamic(
-  () => import("@/components/github/GitHubActivity"),
-  { ssr: false },
-);
+import GitHubActivity from "@/components/github/GitHubActivity";
+import type { ContentTranslation } from "@/resources/content-i18n";
+import type { Locale } from "@/utils/locale";
 
 const OG_IMAGE = "/images/og/about.webp";
 
-export default function AboutView() {
-  const { content, currentLanguage } = useLanguage();
+interface AboutViewProps {
+  content: ContentTranslation;
+  locale: Locale;
+}
+
+export default function AboutView({ content, locale }: AboutViewProps) {
   const { person, about, social } = content;
 
   const structure = [
@@ -185,7 +183,7 @@ export default function AboutView() {
                   onBackground="brand-weak"
                 />
                 <Row paddingX="8">
-                  {currentLanguage === "pt"
+                  {locale === "pt"
                     ? "Agendar conversa"
                     : "Schedule a call"}
                 </Row>

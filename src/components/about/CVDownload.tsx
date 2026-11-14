@@ -5,6 +5,16 @@ import { Row, Button, Text } from "@once-ui-system/core";
 import { useLanguage } from "@/components/LanguageContext";
 import styles from "./CVDownload.module.scss";
 
+declare global {
+  interface Window {
+    gtag?: (
+      command: "event",
+      eventName: string,
+      parameters: Record<string, string>,
+    ) => void;
+  }
+}
+
 /**
  * CV Download button with PT/EN toggle and GA4 event tracking.
  *
@@ -42,8 +52,8 @@ export function CVDownload() {
 
   const handleDownload = useCallback(() => {
     // GA4 event — works if @next/third-parties GoogleAnalytics is loaded
-    if (typeof window !== "undefined" && (window as any).gtag) {
-      (window as any).gtag("event", "download_cv", {
+    if (typeof window !== "undefined" && window.gtag) {
+      window.gtag("event", "download_cv", {
         event_category: "engagement",
         event_label: `CV ${cvLang.toUpperCase()}`,
         language: cvLang,

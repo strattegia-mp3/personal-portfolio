@@ -1,13 +1,19 @@
 import GalleryView from "@/views/GalleryView";
-import { baseURL, gallery } from "@/resources";
+import { baseURL } from "@/resources";
 import { Meta } from "@once-ui-system/core";
 import { generateOGUrl } from "@/utils/generateOGUrl";
+import { i18nContent } from "@/resources/content-i18n";
+import { localeAlternates, localizedPath, requestLocale } from "@/utils/localeServer";
 
 export async function generateMetadata() {
-  return Meta.generate({
+  const locale = await requestLocale();
+  const { gallery } = i18nContent[locale];
+  const path = localizedPath(gallery.path, locale);
+  return {
+    ...Meta.generate({
     title: gallery.seoTitle,
     description: gallery.description,
-    path: gallery.path,
+    path,
     baseURL: baseURL,
     image: generateOGUrl({
       baseURL,
@@ -15,9 +21,12 @@ export async function generateMetadata() {
       description: gallery.description,
       type: "page",
     }),
-  });
+    }),
+    alternates: localeAlternates(gallery.path),
+  };
 }
 
-export default function Gallery() {
-  return <GalleryView />;
+export default async function Gallery() {
+  const locale = await requestLocale();
+  return <GalleryView content={i18nContent[locale]} />;
 }

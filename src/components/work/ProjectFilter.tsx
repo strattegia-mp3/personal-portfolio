@@ -24,7 +24,7 @@ function normTag(tag: string) {
 }
 
 export function ProjectFilter({ posts }: ProjectFilterProps) {
-  const { currentLanguage } = useLanguage();
+  const { currentLanguage, localePath } = useLanguage();
 
   // 👈 Mudamos para "*" para criar um estado neutro de idioma
   const [active, setActive] = useState<string>("*");
@@ -123,7 +123,7 @@ export function ProjectFilter({ posts }: ProjectFilterProps) {
             >
               <ProjectCard
                 priority={index < 2}
-                href={`/work/${post.slug}`}
+                href={localePath(`/work/${post.slug}`)}
                 images={post.metadata.images}
                 title={post.metadata.title}
                 titlePt={post.metadata.title_pt}
@@ -131,7 +131,7 @@ export function ProjectFilter({ posts }: ProjectFilterProps) {
                 description={post.metadata.summary}
                 descriptionPt={post.metadata.summary_pt}
                 descriptionEn={post.metadata.summary_en}
-                content={post.content}
+                hasCaseStudy={post.hasCaseStudy}
                 avatars={
                   post.metadata.team?.map((m: { avatar: string }) => ({
                     src: m.avatar,

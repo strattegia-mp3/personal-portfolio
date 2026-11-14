@@ -3,7 +3,6 @@
 import { Card, Column, Media, Row, Text } from "@once-ui-system/core";
 import Image from "next/image";
 import { formatDate } from "@/utils/formatDate";
-import { readingTime } from "@/utils/readingTime";
 import { useLanguage } from "@/components/LanguageContext";
 import { PostData } from "./Posts";
 
@@ -22,7 +21,7 @@ export default function Post({
   priority = false,
   showDate = true,
 }: PostProps) {
-  const { content, currentLanguage } = useLanguage();
+  const { content, currentLanguage, localePath } = useLanguage();
   const { person } = content;
 
   let displayTitle = post.metadata.title;
@@ -43,7 +42,7 @@ export default function Post({
     <Card
       fillWidth
       key={post.slug}
-      href={`/blog/${post.slug}`}
+      href={localePath(`/blog/${post.slug}`)}
       transition="micro-medium"
       direction={direction}
       border="transparent"
@@ -95,9 +94,9 @@ export default function Post({
               </Text>
             )}
 
-            {post.content && (
+            {post.readTime > 0 && (
               <Text variant="body-default-xs" onBackground="neutral-weak">
-                {readingTime(post.content)} min
+                {post.readTime} min
               </Text>
             )}
           </Row>

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { Fade, Flex, Line, Row, ToggleButton } from "@once-ui-system/core";
 import { routes, display } from "@/resources";
 import { useLanguage } from "@/components/LanguageContext";
@@ -11,11 +11,11 @@ import styles from "./Header.module.scss";
 
 /* ── Search trigger — opens the global CommandPalette via custom event ── */
 function SearchTrigger() {
-  const [isMac, setIsMac] = useState(true);
-
-  useEffect(() => {
-    setIsMac(navigator.userAgent.toUpperCase().indexOf("MAC") >= 0);
-  }, []);
+  const isMac = useSyncExternalStore(
+    () => () => {},
+    () => navigator.userAgent.toUpperCase().includes("MAC"),
+    () => false,
+  );
 
   const open = useCallback(() => {
     window.dispatchEvent(new CustomEvent("open-search"));
@@ -55,7 +55,6 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({
   locale = "en-GB",
 }) => {
   const [currentTime, setCurrentTime] = useState("00:00:00");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat(locale, {
@@ -74,17 +73,18 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({
       }
     };
 
-    updateTime();
-    setMounted(true);
     const id = setInterval(updateTime, 1000);
-    return () => clearInterval(id);
+    const initialUpdate = window.setTimeout(updateTime, 0);
+    return () => {
+      clearInterval(id);
+      window.clearTimeout(initialUpdate);
+    };
   }, [timeZone, locale]);
 
   return (
     <span
       aria-live="off"
       style={{
-        visibility: mounted ? "visible" : "hidden",
         display: "inline-block",
         width: "8ch",
         minWidth: "8ch",
@@ -99,9 +99,10 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({
 
 export const Header = () => {
   const pathname = usePathname() ?? "";
+  const contentPath = pathname.replace(/^\/(en|pt)(?=\/|$)/, "") || "/";
   const [mounted, setMounted] = useState(false);
 
-  const { content, currentLanguage } = useLanguage();
+  const { content, currentLanguage, localePath } = useLanguage();
   const { person, about, work, blog, gallery } = content;
 
   useEffect(() => {
@@ -173,8 +174,8 @@ export const Header = () => {
               {routes["/"] && (
                 <ToggleButton
                   prefixIcon="home"
-                  href="/"
-                  selected={pathname === "/"}
+                  href={localePath("/")}
+                  selected={contentPath === "/"}
                 />
               )}
               <Line background="neutral-alpha-medium" vert maxHeight="24" />
@@ -183,16 +184,16 @@ export const Header = () => {
                   <Row s={{ hide: true }}>
                     <ToggleButton
                       prefixIcon="person"
-                      href="/about"
+                      href={localePath("/about")}
                       label={about.label}
-                      selected={pathname === "/about"}
+                      selected={contentPath === "/about"}
                     />
                   </Row>
                   <Row hide s={{ hide: false }}>
                     <ToggleButton
                       prefixIcon="person"
-                      href="/about"
-                      selected={pathname === "/about"}
+                      href={localePath("/about")}
+                      selected={contentPath === "/about"}
                     />
                   </Row>
                 </>
@@ -202,16 +203,16 @@ export const Header = () => {
                   <Row s={{ hide: true }}>
                     <ToggleButton
                       prefixIcon="grid"
-                      href="/work"
+                      href={localePath("/work")}
                       label={work.label}
-                      selected={pathname.startsWith("/work")}
+                      selected={contentPath.startsWith("/work")}
                     />
                   </Row>
                   <Row hide s={{ hide: false }}>
                     <ToggleButton
                       prefixIcon="grid"
-                      href="/work"
-                      selected={pathname.startsWith("/work")}
+                      href={localePath("/work")}
+                      selected={contentPath.startsWith("/work")}
                     />
                   </Row>
                 </>
@@ -221,16 +222,16 @@ export const Header = () => {
                   <Row s={{ hide: true }}>
                     <ToggleButton
                       prefixIcon="book"
-                      href="/blog"
+                      href={localePath("/blog")}
                       label={blog.label}
-                      selected={pathname.startsWith("/blog")}
+                      selected={contentPath.startsWith("/blog")}
                     />
                   </Row>
                   <Row hide s={{ hide: false }}>
                     <ToggleButton
                       prefixIcon="book"
-                      href="/blog"
-                      selected={pathname.startsWith("/blog")}
+                      href={localePath("/blog")}
+                      selected={contentPath.startsWith("/blog")}
                     />
                   </Row>
                 </>
@@ -240,16 +241,16 @@ export const Header = () => {
                   <Row s={{ hide: true }}>
                     <ToggleButton
                       prefixIcon="gallery"
-                      href="/gallery"
+                      href={localePath("/gallery")}
                       label={gallery.label}
-                      selected={pathname.startsWith("/gallery")}
+                      selected={contentPath.startsWith("/gallery")}
                     />
                   </Row>
                   <Row hide s={{ hide: false }}>
                     <ToggleButton
                       prefixIcon="gallery"
-                      href="/gallery"
-                      selected={pathname.startsWith("/gallery")}
+                      href={localePath("/gallery")}
+                      selected={contentPath.startsWith("/gallery")}
                     />
                   </Row>
                 </>

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getPosts, Team } from "@/utils/utils";
+import { getPosts, Team, toProjectListItems } from "@/utils/utils";
 import {
   Meta,
   Schema,
@@ -25,6 +25,7 @@ import {
   RelatedProjectsTitle,
 } from "@/components/i18n/ClientLabels";
 import { ProjectLinks } from "@/components/work/ProjectLinks";
+import { localeAlternates, localizedPath, requestLocale } from "@/utils/localeServer";
 
 const OG_FALLBACK = "/images/og/about.webp";
 
@@ -46,27 +47,35 @@ export async function generateMetadata({
     : routeParams.slug || "";
 
   const posts = getPosts(["src", "app", "work", "projects"]);
-  let post = posts.find((post) => post.slug === slugPath);
+  const post = posts.find((post) => post.slug === slugPath);
 
   if (!post) return {};
 
-  return Meta.generate({
-    title: post.metadata.title,
-    description: post.metadata.summary,
-    baseURL: baseURL,
-    image: generateOGUrl({
-      baseURL,
-      title: post.metadata.title,
-      description: post.metadata.summary,
-      type: "work",
-      tag: post.metadata.tag,
-      date: post.metadata.publishedAt
-        ? formatDate(post.metadata.publishedAt)
-        : undefined,
-      readTime: readingTime(post.content),
+  const locale = await requestLocale();
+  const title = locale === "pt" ? post.metadata.title_pt ?? post.metadata.title : post.metadata.title_en ?? post.metadata.title;
+  const description = locale === "pt" ? post.metadata.summary_pt ?? post.metadata.summary : post.metadata.summary_en ?? post.metadata.summary;
+  const path = `${work.path}/${post.slug}`;
+
+  return {
+    ...Meta.generate({
+      title,
+      description,
+      baseURL: baseURL,
+      image: generateOGUrl({
+        baseURL,
+        title,
+        description,
+        type: "work",
+        tag: post.metadata.tag,
+        date: post.metadata.publishedAt
+          ? formatDate(post.metadata.publishedAt)
+          : undefined,
+        readTime: readingTime(post.content),
+      }),
+      path: localizedPath(path, locale),
     }),
-    path: `${work.path}/${post.slug}`,
-  });
+    alternates: localeAlternates(path),
+  };
 }
 
 export default async function Project({
@@ -80,11 +89,14 @@ export default async function Project({
     : routeParams.slug || "";
 
   const allProjects = getPosts(["src", "app", "work", "projects"]);
-  let post = allProjects.find((post) => post.slug === slugPath);
+  const post = allProjects.find((post) => post.slug === slugPath);
 
   if (!post) {
     notFound();
   }
+
+  const locale = await requestLocale();
+  const projectPath = `${work.path}/${post.slug}`;
 
   const avatars =
     post.metadata.team?.map((person: Team) => ({
@@ -103,7 +115,7 @@ export default async function Project({
       <Schema
         as="blogPosting"
         baseURL={baseURL}
-        path={`${work.path}/${post.slug}`}
+        path={localizedPath(projectPath, locale)}
         title={post.metadata.title}
         description={post.metadata.summary}
         datePublished={post.metadata.publishedAt}
@@ -116,7 +128,7 @@ export default async function Project({
         }}
       />
       <Column maxWidth="s" gap="16" horizontal="center" align="center">
-        <SmartLink href="/work">
+        <SmartLink href={localizedPath(work.path, locale)}>
           <ProjectsLabel />
         </SmartLink>
         <Text
@@ -173,7 +185,11 @@ export default async function Project({
       <Column fillWidth gap="40" horizontal="center" marginTop="40">
         <Line maxWidth="40" />
         <RelatedProjectsTitle />
-        <Projects posts={allProjects} exclude={[post.slug]} range={[1, 2]} />
+        <Projects
+          posts={toProjectListItems(allProjects)}
+          exclude={[post.slug]}
+          range={[1, 2]}
+        />
       </Column>
       <ScrollToHash />
     </Column>
