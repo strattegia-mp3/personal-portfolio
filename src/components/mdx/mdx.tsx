@@ -57,7 +57,6 @@ type CustomLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
 };
 
 function CustomLink({ href, children, ...props }: CustomLinkProps) {
-  const isExternal = href.startsWith("http");
   const isAnchor = href.startsWith("#");
 
   if (href.startsWith("/")) {
@@ -208,11 +207,13 @@ function createHR() {
 }
 
 function withMargin(Component: any) {
-  return (props: any) => (
+  const ComponentWithMargin = (props: any) => (
     <Column fillWidth marginBottom="32">
       <Component {...props} />
     </Column>
   );
+  ComponentWithMargin.displayName = `WithMargin(${Component.displayName ?? Component.name ?? "Component"})`;
+  return ComponentWithMargin;
 }
 
 const components = {

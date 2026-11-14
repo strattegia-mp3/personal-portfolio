@@ -1,0 +1,34 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+      - name: Report production asset size
+        run: |
+          static_bytes=$(du -sb .next/static | cut -f1)
+          static_mb=$(awk "BEGIN { printf \"%.2f\", ${static_bytes} / 1024 / 1024 }")
+          echo "Client static assets: ${static_mb} MB (${static_bytes} bytes)"
+          {
+            echo "## Production bundle"
+            echo
+            echo "- Client static assets: ${static_mb} MB (${static_bytes} bytes)"
+          } >> "$GITHUB_STEP_SUMMARY"
