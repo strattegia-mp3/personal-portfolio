@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/LanguageContext";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle"; // 👈 Importamos o novo componente
 
 export default function NotFound() {
-  const { currentLanguage } = useLanguage();
+  const { currentLanguage, localePath } = useLanguage();
 
   const texts = {
     pt: {
@@ -43,7 +43,7 @@ export default function NotFound() {
       <Text variant="body-default-l" onBackground="neutral-weak">
         {t.desc}
       </Text>
-      <Button href="/" size="l" variant="primary">
+      <Button href={localePath("/")} size="l" variant="primary">
         {t.button}
       </Button>
     </Column>

@@ -1,7 +1,9 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { streamText } from "ai";
 import { NextResponse } from "next/server";
+import * as Sentry from "@sentry/nextjs";
 import { KNOWLEDGE_BASE } from "./context";
+import { enforceRateLimit, readJsonBody } from "@/utils/apiSecurity";
 
 export const maxDuration = 30;
 
@@ -29,46 +31,50 @@ REGRAS DE COMPORTAMENTO CRÍTICAS:
 
 const VICTOR_CONTEXT = `${SYSTEM_PROMPT}\n\n================\nBASE DE CONHECIMENTO:\n================\n${KNOWLEDGE_BASE}`;
 
-/* ─── Rate limit simples (por IP) ──────────────────────── */
-const messageCount = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT = 20;
-const WINDOW_MS = 60 * 60 * 1000;
+type ChatMessage = { role: "user" | "assistant"; content: string };
 
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const entry = messageCount.get(ip);
-  if (!entry || now > entry.resetAt) {
-    messageCount.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return true;
-  }
-  if (entry.count >= RATE_LIMIT) return false;
-  entry.count++;
-  return true;
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (!value || typeof value !== "object") return false;
+  const { role, content } = value as Record<string, unknown>;
+  return (
+    (role === "user" || role === "assistant") &&
+    typeof content === "string" &&
+    content.trim().length > 0 &&
+    content.length <= 2_000
+  );
 }
 
 export async function POST(req: Request) {
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      req.headers.get("x-real-ip") ??
-      "unknown";
+    const rateLimitResponse = await enforceRateLimit(req, {
+      namespace: "chat",
+      limit: 20,
+      windowMs: 60 * 60 * 1000,
+      requirePersistentInProduction: true,
+    });
+    if (rateLimitResponse) return rateLimitResponse;
 
-    if (!checkRateLimit(ip)) {
-      return NextResponse.json(
-        { error: "Muitas mensagens. Tente novamente em uma hora." },
-        { status: 429 },
-      );
+    const parsed = await readJsonBody(req, 16_000);
+    if ("error" in parsed) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const { messages } = await req.json();
-
-    if (!Array.isArray(messages) || messages.length === 0) {
+    const messages =
+      parsed.data && typeof parsed.data === "object"
+        ? (parsed.data as { messages?: unknown }).messages
+        : undefined;
+    if (
+      !Array.isArray(messages) ||
+      messages.length === 0 ||
+      messages.length > 12 ||
+      !messages.every(isChatMessage)
+    ) {
       return NextResponse.json({ error: "messages required" }, { status: 400 });
     }
 
-    const recentMessages = messages.slice(-6).map((m: any) => ({
+    const recentMessages = messages.slice(-6).map((m) => ({
       role: m.role,
-      content: m.content,
+      content: m.content.trim(),
     }));
 
     const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
@@ -85,18 +91,24 @@ export async function POST(req: Request) {
       model: google("gemini-2.5-flash"),
       system: VICTOR_CONTEXT,
       messages: recentMessages,
-      maxTokens: 800, 
+      maxTokens: 800,
       temperature: 0.3,
     });
 
     return result.toDataStreamResponse({
       getErrorMessage: (err) => {
         console.error("Erro fatal no Stream do Gemini:", err);
+        Sentry.captureException(err, {
+          tags: { endpoint: "chat", operation: "stream" },
+        });
         return "Desculpe, ocorreu um erro interno na IA.";
       },
     });
   } catch (err) {
     console.error("Chat route error:", err);
+    Sentry.captureException(err, {
+      tags: { endpoint: "chat", operation: "request" },
+    });
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

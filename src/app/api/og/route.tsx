@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
+import { enforceRateLimit } from "@/utils/apiSecurity";
 
 export const runtime = "edge";
 
@@ -12,14 +13,23 @@ const SVG_GRID = `data:image/svg+xml;charset=utf-8,<svg width="40" height="40" x
 const SVG_NOISE = `data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="200" height="200" filter="url(%23n)" opacity="0.08"/></svg>`;
 
 export async function GET(request: NextRequest) {
+  const rateLimitResponse = await enforceRateLimit(request, {
+    namespace: "og-image",
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (rateLimitResponse) return rateLimitResponse;
+
   const { searchParams } = new URL(request.url);
 
-  const title = searchParams.get("title") ?? "Victor Rocha";
-  const description = searchParams.get("description") ?? "";
-  const type = (searchParams.get("type") ?? "page") as "blog" | "work" | "page";
-  const tag = searchParams.get("tag") ?? "";
-  const date = searchParams.get("date");
-  const readTime = searchParams.get("readTime");
+  const title = (searchParams.get("title") ?? "Victor Rocha").slice(0, 140);
+  const description = (searchParams.get("description") ?? "").slice(0, 280);
+  const rawType = searchParams.get("type");
+  const type = rawType === "blog" || rawType === "work" ? rawType : "page";
+  const tag = (searchParams.get("tag") ?? "").slice(0, 48);
+  const date = (searchParams.get("date") ?? "").slice(0, 32) || null;
+  const rawReadTime = searchParams.get("readTime") ?? "";
+  const readTime = /^\d{1,3}$/.test(rawReadTime) ? rawReadTime : null;
 
   const BG = "#09090E";
   const CARD_BG = "#12121A";
@@ -387,7 +397,7 @@ export async function GET(request: NextRequest) {
       ...SIZE,
       headers: {
         "Cache-Control":
-          "public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=86400",
+          "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
       },
     },
   );

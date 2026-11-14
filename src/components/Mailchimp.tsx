@@ -26,7 +26,7 @@ const i18n = {
     buttonLoading: "Enviando…",
     successTitle: "Confirme seu e-mail! 🎉",
     successMsg:
-      "Enviamos um link de confirmação. Verifique sua caixa de entrada (e o spam).",
+      "Se este endereço puder receber inscrições, você receberá um link de confirmação. Verifique sua caixa de entrada (e o spam).",
     errorInvalid: "Insira um e-mail válido.",
     errorAlready: "Este e-mail já está inscrito.",
     errorForgotten:
@@ -42,7 +42,7 @@ const i18n = {
     buttonLoading: "Sending…",
     successTitle: "Check your inbox! 🎉",
     successMsg:
-      "We sent a confirmation link. Check your inbox (and spam folder).",
+      "If this address is eligible to subscribe, you will receive a confirmation link. Check your inbox (and spam folder).",
     errorInvalid: "Please enter a valid email address.",
     errorAlready: "This email is already subscribed.",
     errorForgotten:

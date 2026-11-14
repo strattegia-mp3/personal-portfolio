@@ -4,7 +4,6 @@ import {
   EffectsConfig,
   FontsConfig,
   MailchimpConfig,
-  ProtectedRoutesConfig,
   RoutesConfig,
   SameAsConfig,
   SchemaConfig,
@@ -31,9 +30,6 @@ const routes: RoutesConfig = {
   "/blog": true,
   "/gallery": true,
 };
-
-// 3. Protected Routes
-const protectedRoutes: ProtectedRoutesConfig = {};
 
 const display: DisplayConfig = {
   location: true,
@@ -227,7 +223,6 @@ export {
   display,
   mailchimp,
   routes,
-  protectedRoutes,
   baseURL,
   fonts,
   style,
