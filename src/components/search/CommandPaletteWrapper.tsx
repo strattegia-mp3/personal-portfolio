@@ -8,12 +8,14 @@ interface CommandPaletteWrapperProps {
   posts: SearchEntry[];
   projects: SearchEntry[];
   initiallyOpen?: boolean;
+  openingScrollPosition?: { x: number; y: number };
 }
 
 export function CommandPaletteWrapper({
   posts,
   projects,
   initiallyOpen = false,
+  openingScrollPosition,
 }: CommandPaletteWrapperProps) {
   const { currentLanguage, localePath } = useLanguage();
 
@@ -62,6 +64,7 @@ export function CommandPaletteWrapper({
       posts={postItems}
       projects={projectItems}
       initiallyOpen={initiallyOpen}
+      openingScrollPosition={openingScrollPosition}
     />
   );
 }

@@ -27,12 +27,14 @@ interface CommandPaletteProps {
   posts: SearchItem[];
   projects: SearchItem[];
   initiallyOpen?: boolean;
+  openingScrollPosition?: { x: number; y: number };
 }
 
 export function CommandPalette({
   posts,
   projects,
   initiallyOpen = false,
+  openingScrollPosition,
 }: CommandPaletteProps) {
   const router = useRouter();
   const { currentLanguage } = useLanguage();
@@ -53,6 +55,11 @@ export function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const openingScrollRef = useRef(openingScrollPosition);
+
+  useEffect(() => {
+    openingScrollRef.current = openingScrollPosition;
+  }, [openingScrollPosition]);
 
   const t =
     currentLanguage === "pt"
@@ -113,7 +120,7 @@ export function CommandPalette({
 
   const closePalette = useCallback(() => {
     setOpen(false);
-    requestAnimationFrame(() => openerRef.current?.focus());
+    requestAnimationFrame(() => openerRef.current?.focus({ preventScroll: true }));
   }, []);
 
   // ── Listener único para ⌘K / Ctrl+K e open-search ──────────────────
@@ -142,7 +149,12 @@ export function CommandPalette({
   // ── Foca o input e limpa a query ao abrir ────────────────────────────
   useEffect(() => {
     if (open) {
-      requestAnimationFrame(() => inputRef.current?.focus());
+      const savedScroll = openingScrollRef.current;
+      const frame = requestAnimationFrame(() => {
+        if (savedScroll) window.scrollTo(savedScroll.x, savedScroll.y);
+        inputRef.current?.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [open]);
 
@@ -165,8 +177,19 @@ export function CommandPalette({
 
   // ── Scroll do item ativo para dentro da viewport ─────────────────────
   useEffect(() => {
-    const el = listRef.current?.children[activeIdx] as HTMLElement | undefined;
-    el?.scrollIntoView({ block: "nearest" });
+    const list = listRef.current;
+    const element = list?.children[activeIdx] as HTMLElement | undefined;
+    if (!list || !element) return;
+
+    const elementTop = element.offsetTop;
+    const elementBottom = elementTop + element.offsetHeight;
+    const visibleTop = list.scrollTop;
+    const visibleBottom = visibleTop + list.clientHeight;
+
+    if (elementTop < visibleTop) list.scrollTop = elementTop;
+    if (elementBottom > visibleBottom) {
+      list.scrollTop = elementBottom - list.clientHeight;
+    }
   }, [activeIdx]);
 
   const postResults = results.filter((r) => r.type === "post");

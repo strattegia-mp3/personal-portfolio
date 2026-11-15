@@ -14,10 +14,17 @@ interface SearchLauncherProps {
   projects: SearchEntry[];
 }
 
+type ScrollPosition = { x: number; y: number };
+
 /** Loads Fuse.js and the search dialog only after the user asks for search. */
 export function SearchLauncher({ posts, projects }: SearchLauncherProps) {
   const [enabled, setEnabled] = useState(false);
-  const enable = useCallback(() => setEnabled(true), []);
+  const [openingScrollPosition, setOpeningScrollPosition] =
+    useState<ScrollPosition | null>(null);
+  const enable = useCallback(() => {
+    setOpeningScrollPosition({ x: window.scrollX, y: window.scrollY });
+    setEnabled(true);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -36,6 +43,11 @@ export function SearchLauncher({ posts, projects }: SearchLauncherProps) {
   }, [enable]);
 
   return enabled ? (
-    <CommandPaletteWrapper posts={posts} projects={projects} initiallyOpen />
+    <CommandPaletteWrapper
+      posts={posts}
+      projects={projects}
+      initiallyOpen
+      openingScrollPosition={openingScrollPosition ?? undefined}
+    />
   ) : null;
 }

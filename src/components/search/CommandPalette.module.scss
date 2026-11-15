@@ -6,9 +6,13 @@
   z-index: 9999;
   background: color-mix(in srgb, var(--neutral-alpha-strong) 30%, transparent);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding-top: clamp(60px, 12vh, 120px);
+  padding: 1rem;
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   opacity: 0;
@@ -31,7 +35,7 @@
 /* ── Palette panel ────────────────────────────────────────────── */
 
 .panel {
-  width: min(640px, calc(100vw - 32px));
+  width: min(640px, 100%);
   border-radius: 12px;
   border: 1px solid var(--neutral-border-medium);
   background: var(--page-background);
@@ -39,12 +43,26 @@
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 180px);
+  max-height: calc(100dvh - 2rem);
   transform: translateY(-8px);
   transition: transform 0.18s ease;
 
   .backdropOpen & {
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .backdrop {
+    padding: 0.75rem;
+    padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+    padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  }
+
+  .panel {
+    max-height: calc(100dvh - 1.5rem);
   }
 }
 

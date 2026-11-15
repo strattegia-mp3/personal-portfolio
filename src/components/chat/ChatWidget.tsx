@@ -13,27 +13,7 @@ import { useChat } from "@ai-sdk/react";
 import ReactMarkdown from "react-markdown";
 import styles from "./ChatWidget.module.scss";
 import { useLanguage } from "@/components/LanguageContext";
-
-/* ─── Avatar do Cachorrinho Flutuante 🐶 ───────────────────────── */
-const DogAvatar = memo(function DogAvatar({
-  size = "small",
-  animated = true,
-}: {
-  size?: "small" | "header" | "large";
-  animated?: boolean;
-}) {
-  let sizeClass = styles.avatarSmall;
-  if (size === "large") sizeClass = styles.avatarLarge;
-  if (size === "header") sizeClass = styles.avatarHeader;
-
-  return (
-    <div className={`${styles.dogAvatarContainer} ${sizeClass}`} aria-hidden>
-      <span className={animated ? styles.floatingDog : styles.staticDog}>
-        🐶
-      </span>
-    </div>
-  );
-});
+import { ToriAvatar } from "./ToriAvatar";
 
 /* ─── Typing indicator ───────────────────────────────────────────────── */
 const TypingIndicator = memo(function TypingIndicator() {
@@ -43,7 +23,7 @@ const TypingIndicator = memo(function TypingIndicator() {
       aria-live="polite"
       aria-label="Tori está digitando"
     >
-      <DogAvatar size="small" animated={false} />
+      <ToriAvatar size="small" animated={false} />
       <div className={styles.bubble}>
         <span className={styles.dot} />
         <span className={styles.dot} />
@@ -80,8 +60,10 @@ const Chips = memo(function Chips({ onSelect, suggestions }: ChipsProps) {
 /* ─── Main ChatWidget ────────────────────────────────────────────────── */
 export default function ChatWidget({
   initiallyOpen = false,
+  onReady,
 }: {
   initiallyOpen?: boolean;
+  onReady?: () => void;
 }) {
   const [portalNode, setPortalNode] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState(initiallyOpen);
@@ -149,6 +131,15 @@ export default function ChatWidget({
     const timer = setTimeout(() => setTooltipDismissed(true), 5500);
     return () => clearTimeout(timer);
   }, []);
+
+  // Keep the lightweight launcher visible until this portal has committed its
+  // first visual frame, avoiding a blank frame while the chat bundle loads.
+  useEffect(() => {
+    if (!portalNode || !onReady) return;
+
+    const frame = requestAnimationFrame(onReady);
+    return () => cancelAnimationFrame(frame);
+  }, [onReady, portalNode]);
 
   // ── Portal root ───────────────────────────────────────────────────────
   useEffect(() => {
@@ -297,7 +288,7 @@ export default function ChatWidget({
           type="button"
         >
           <div className={styles.avatarWrapper}>
-            <DogAvatar size="large" />
+            <ToriAvatar size="large" />
             <div className={styles.pulseDot} />
           </div>
         </button>
@@ -344,7 +335,7 @@ export default function ChatWidget({
           <div className={styles.headerInner}>
             <div className={styles.headerInfo}>
               <div className={styles.headerAvatar} aria-hidden>
-                <DogAvatar size="header" animated={false} />
+                <ToriAvatar size="header" animated={false} />
                 <span className={styles.onlineDot} aria-hidden />
               </div>
               <div>
@@ -392,7 +383,7 @@ export default function ChatWidget({
             <>
               <div className={styles.welcome}>
                 <div className={styles.welcomeAvatar} aria-hidden>
-                  <DogAvatar size="large" />
+                  <ToriAvatar size="large" />
                 </div>
                 <p className={styles.welcomeTitle}>{t.welcomeTitle}</p>
                 <p className={styles.welcomeSubtitle}>{t.welcomeSubtitle}</p>
@@ -411,7 +402,7 @@ export default function ChatWidget({
                 }`}
               >
                 {m.role === "assistant" && (
-                  <DogAvatar size="small" animated={false} />
+                  <ToriAvatar size="small" animated={false} />
                 )}
                 <div className={styles.bubble}>
                   <div className={styles.markdown}>
@@ -425,7 +416,7 @@ export default function ChatWidget({
           {isLoading && <TypingIndicator />}
           {error && (
             <div className={`${styles.message} ${styles.bot}`}>
-              <DogAvatar size="small" animated={false} />
+              <ToriAvatar size="small" animated={false} />
               <div className={`${styles.bubble} ${styles.errorBubble}`}>
                 {t.error}
               </div>
