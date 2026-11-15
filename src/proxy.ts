@@ -54,14 +54,12 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  const locale = localeRoute.locale;
-  const destination = request.nextUrl.clone();
-  destination.pathname = localeRoute.destination;
+  requestHeaders.set("x-portfolio-locale", localeRoute.locale);
 
-  requestHeaders.set("x-portfolio-locale", locale);
+  // Constructing a new URL keeps the public locale prefix in the browser
+  // while routing the request to the matching unprefixed App Router page.
+  const destination = new URL(localeRoute.destination, request.url);
 
-  // The locale is URL-based; the nonce remains request-specific and blocks
-  // shared HTML caching, which is necessary for a strict script policy.
   return withSecurityHeaders(
     NextResponse.rewrite(destination, { request: { headers: requestHeaders } }),
     csp,

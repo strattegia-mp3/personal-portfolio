@@ -37,35 +37,36 @@ const display: DisplayConfig = {
   themeSwitcher: true,
 };
 
-import { Geist } from "next/font/google";
-import { Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-const heading = Geist({
+// Keep local development and CI independent from Google Fonts availability.
+// These Geist files ship with the locked Next.js version used by this project.
+const heading = localFont({
+  src: "../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
   variable: "--font-heading",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
 });
 
-const body = Geist({
+const body = localFont({
+  src: "../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
   variable: "--font-body",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600"],
+  weight: "100 900",
 });
 
-const label = Geist({
+const label = localFont({
+  src: "../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
   variable: "--font-label",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500"],
+  weight: "100 900",
 });
 
-const code = Geist_Mono({
+const code = localFont({
+  src: "../../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2",
   variable: "--font-code",
-  subsets: ["latin"],
   display: "swap",
-  weight: ["400"],
+  weight: "100 900",
 });
 
 const fonts: FontsConfig = {
