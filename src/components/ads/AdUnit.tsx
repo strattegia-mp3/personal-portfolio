@@ -60,7 +60,7 @@ export function AdUnit({
 
   useEffect(() => {
     // Only push once and only in production with a real client ID
-    if (pushed.current || isFallbackMode) {
+    if (!slot.trim() || pushed.current || isFallbackMode) {
       return;
     }
     try {
@@ -69,7 +69,11 @@ export function AdUnit({
     } catch {
       // AdSense not loaded yet — fails silently
     }
-  }, [client, isFallbackMode]);
+  }, [client, isFallbackMode, slot]);
+
+  // Never reserve visual space or create an invalid AdSense element when the
+  // publisher has not configured a real slot for this placement.
+  if (!slot.trim()) return null;
 
   return (
     <div

@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/LanguageContext";
 import styles from "./Footer.module.scss";
 
 export const Footer = () => {
-  const { content, currentLanguage } = useLanguage();
+  const { content, currentLanguage, localePath } = useLanguage();
   const { person, social } = content;
   const currentYear = new Date().getFullYear();
 
@@ -62,6 +62,14 @@ export const Footer = () => {
               ),
           )}
         </Row>
+      </Row>
+      <Row gap="16" paddingTop="8" horizontal="center" wrap>
+        <SmartLink href={localePath("/editorial")}>
+          {currentLanguage === "pt" ? "Carta editorial" : "Editorial note"}
+        </SmartLink>
+        <SmartLink href={localePath("/privacy")}>
+          {currentLanguage === "pt" ? "Privacidade e cookies" : "Privacy and cookies"}
+        </SmartLink>
       </Row>
       <Row height="80" hide s={{ hide: false }} />
     </Row>

@@ -25,7 +25,6 @@ import { ReadingTime } from "@/components/blog/ReadingTime";
 import { DynamicTitle } from "@/components/mdx/DynamicTitle";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
 import { AdUnit } from "@/components/ads/AdUnit";
-import { StickyAd } from "@/components/ads/StickyAd";
 import { I18nHeadingNav } from "@/components/blog/I18nHeadingNav";
 import { localeAlternates, localizedPath, requestLocale } from "@/utils/localeServer";
 import {
@@ -104,6 +103,8 @@ export default async function Blog({
 
   const locale = await requestLocale();
   const postPath = `${blog.path}/${post.slug}`;
+  const postReadingTime = readingTime(post.content);
+  const canShowArticleAd = postReadingTime >= 4;
 
   return (
     <Row fillWidth>
@@ -169,7 +170,7 @@ export default async function Blog({
               vertical="center"
               marginBottom="4"
             >
-              <ReadingTime minutes={readingTime(post.content)} />
+              <ReadingTime minutes={postReadingTime} />
               <Text variant="body-default-xs" onBackground="neutral-weak">
                 ·
               </Text>
@@ -218,21 +219,16 @@ export default async function Blog({
             <CustomMDX source={post.content} />
           </Column>
 
-          {/* Ad placement 1 — between article and share section */}
-          <AdUnit
-            slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_POST ?? ""}
-            format="horizontal"
-          />
+          {canShowArticleAd && (
+            <AdUnit
+              slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_POST ?? ""}
+              format="horizontal"
+            />
+          )}
 
           <ShareSection
             title={post.metadata.title}
             url={`${baseURL}${localizedPath(postPath, locale)}`}
-          />
-
-          {/* Ad placement 2 — after share, before related posts */}
-          <AdUnit
-            slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FOOTER ?? ""}
-            format="auto"
           />
 
           <Column fillWidth gap="24" horizontal="center">
@@ -275,7 +271,6 @@ export default async function Blog({
         }}
       >
         <I18nHeadingNav />
-        <StickyAd slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR ?? ""} />
       </Column>
     </Row>
   );
