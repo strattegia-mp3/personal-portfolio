@@ -275,17 +275,6 @@ export const pt: ContentTranslation = {
       viewAll: "Ver todos no GitHub",
       less: "Menos",
       more: "Mais",
-      contribTooltip: (n: number, d: string) => {
-        const formattedDate = new Intl.DateTimeFormat("pt-BR", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        }).format(new Date(d));
-
-        return n === 0
-          ? `Nenhuma contribuição em ${formattedDate}`
-          : `${n} contribuiç${n === 1 ? "ão" : "ões"} em ${formattedDate}`;
-      },
     },
   },
   blog: {

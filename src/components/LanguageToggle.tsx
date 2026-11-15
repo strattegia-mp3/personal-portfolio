@@ -3,7 +3,6 @@
 import { Row, Text, Button } from "@once-ui-system/core";
 import { useLanguage } from "@/components/LanguageContext";
 import Image from "next/image";
-import { useEffect, useState } from "react";
 
 // Dicionário de bandeiras
 const flagMap: Record<string, string> = {
@@ -12,35 +11,27 @@ const flagMap: Record<string, string> = {
 };
 
 export const LanguageToggle = () => {
-  const { currentLanguage, toggleLanguage } = useLanguage();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+  const { currentLanguage, toggleLanguage, isChangingLanguage } = useLanguage();
   const currentFlag = flagMap[currentLanguage];
 
   return (
     <Button
       onClick={toggleLanguage}
+      disabled={isChangingLanguage}
       variant="tertiary"
       size="s"
       weight="default"
       data-border="rounded"
-      aria-label="Alternar idioma"
-      title="Alternar idioma"
+      aria-label={
+        currentLanguage === "pt" ? "Mudar para inglês" : "Switch to Portuguese"
+      }
+      aria-busy={isChangingLanguage}
+      title={
+        currentLanguage === "pt" ? "Mudar para inglês" : "Switch to Portuguese"
+      }
     >
       <Row vertical="center" gap="8">
-        {!mounted ? (
-          <Text
-            variant="body-default-s"
-            aria-hidden="true"
-            style={{ width: 18, textAlign: "center" }}
-          >
-            🌐
-          </Text>
-        ) : currentFlag ? (
+        {currentFlag ? (
           <Image
             src={currentFlag}
             alt={`${currentLanguage} flag`}
@@ -50,14 +41,18 @@ export const LanguageToggle = () => {
             priority
           />
         ) : (
-          <Text variant="body-default-s" aria-hidden="true">
+          <Text
+            variant="body-default-s"
+            aria-hidden="true"
+            style={{ width: 18, textAlign: "center" }}
+          >
             🌐
           </Text>
         )}
 
         {/* Texto do idioma */}
         <Text variant="label-default-s" onBackground="neutral-strong">
-          {mounted ? currentLanguage.toUpperCase() : "--"}
+          {isChangingLanguage ? "…" : currentLanguage.toUpperCase()}
         </Text>
       </Row>
     </Button>

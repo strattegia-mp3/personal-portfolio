@@ -44,7 +44,7 @@ function RepoSkeleton() {
 
 /* ── Main component ─────────────────────────────────────────────────── */
 export default function GitHubActivity() {
-  const { content } = useLanguage();
+  const { content, currentLanguage } = useLanguage();
   const [data, setData] = useState<GitHubData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -57,6 +57,25 @@ export default function GitHubActivity() {
   const heatmapRef = useRef<HTMLDivElement>(null);
 
   const t = content.about.github;
+  const formatContributionTooltip = useCallback(
+    (count: number, date: string) => {
+      const formattedDate = new Intl.DateTimeFormat(
+        currentLanguage === "pt" ? "pt-BR" : "en-US",
+        { month: "long", day: "numeric", year: "numeric" },
+      ).format(new Date(date));
+
+      if (currentLanguage === "pt") {
+        return count === 0
+          ? `Nenhuma contribuição em ${formattedDate}`
+          : `${count} contribuiç${count === 1 ? "ão" : "ões"} em ${formattedDate}`;
+      }
+
+      return count === 0
+        ? `No contributions on ${formattedDate}`
+        : `${count} contribution${count === 1 ? "" : "s"} on ${formattedDate}`;
+    },
+    [currentLanguage],
+  );
 
   useEffect(() => {
     fetch("/api/github-activity")
@@ -85,12 +104,12 @@ export default function GitHubActivity() {
         ?.getBoundingClientRect();
 
       setTooltip({
-        text: t.contribTooltip(day.contributionCount, day.date),
+        text: formatContributionTooltip(day.contributionCount, day.date),
         x: rect.left - (parent?.left ?? 0) + rect.width / 2,
         y: rect.top - (parent?.top ?? 0),
       });
     },
-    [t],
+    [formatContributionTooltip],
   );
 
   if (error) {
@@ -138,7 +157,7 @@ export default function GitHubActivity() {
                         className={`${styles.cell} ${styles[`level${cellLevel(day.contributionCount)}`]}`}
                         onMouseEnter={(e) => handleMouseEnter(e, day)}
                         onMouseLeave={() => setTooltip(null)}
-                        aria-label={t.contribTooltip(
+                        aria-label={formatContributionTooltip(
                           day.contributionCount,
                           day.date,
                         )}

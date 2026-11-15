@@ -272,17 +272,6 @@ export const en: ContentTranslation = {
       viewAll: "View all on GitHub",
       less: "Less",
       more: "More",
-      contribTooltip: (n: number, d: string) => {
-        const formattedDate = new Intl.DateTimeFormat("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        }).format(new Date(d));
-
-        return n === 0
-          ? `No contributions on ${formattedDate}`
-          : `${n} contribution${n === 1 ? "" : "s"} on ${formattedDate}`;
-      },
     },
   },
   blog: {

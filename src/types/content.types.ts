@@ -236,8 +236,6 @@ export interface About extends BasePageConfig {
     less: string;
     /** Text for the "More" legend label (e.g. "More") */
     more: string;
-    /** Function that formats the tooltip text based on count and date */
-    contribTooltip: (n: number, d: string) => string;
   };
 }
 

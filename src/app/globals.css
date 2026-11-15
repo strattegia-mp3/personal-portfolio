@@ -1,0 +1,17 @@
+html body {
+  opacity: 1;
+  transition: opacity 160ms ease-out;
+}
+
+/* The incoming locale payload is prepared in a React transition. This small
+   visual acknowledgement avoids a sudden language swap without hiding content. */
+html[data-locale-transition] body {
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body {
+    transition: none;
+  }
+}

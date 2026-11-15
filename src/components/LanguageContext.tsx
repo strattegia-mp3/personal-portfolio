@@ -3,6 +3,10 @@
 import React, {
   createContext,
   useContext,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
   ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,6 +19,7 @@ import { Locale, localeFromPathname, localizePath } from "@/utils/locale";
 interface LanguageContextType {
   currentLanguage: AvailableLanguages;
   toggleLanguage: () => void;
+  isChangingLanguage: boolean;
   content: ContentTranslation;
   localePath: (path: string) => string;
 }
@@ -38,12 +43,49 @@ export const LanguageProvider = ({
 }: LanguageProviderProps) => {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
+  const [isNavigating, startTransition] = useTransition();
+  const [requestedLanguage, setRequestedLanguage] =
+    useState<AvailableLanguages | null>(null);
+  const refreshAfterNavigation = useRef<string | null>(null);
   const currentLanguage = localeFromPathname(pathname) ?? initialLanguage;
+  const isChangingLanguage =
+    isNavigating ||
+    (requestedLanguage !== null && requestedLanguage !== initialLanguage);
+
+  useEffect(() => {
+    if (refreshAfterNavigation.current !== pathname) return;
+
+    // Both locale URLs resolve to the same internal App Router page. Refresh
+    // the server payload after the URL changes so the translation cannot be
+    // reused from the previous locale's router cache.
+    refreshAfterNavigation.current = null;
+    startTransition(() => router.refresh());
+  }, [pathname, router, startTransition]);
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute(
+      "data-locale-transition",
+      isChangingLanguage,
+    );
+
+    return () => {
+      document.documentElement.removeAttribute("data-locale-transition");
+    };
+  }, [isChangingLanguage]);
 
   const toggleLanguage = () => {
-    const newLanguage = currentLanguage === "en" ? "pt" : "en";
+    if (isChangingLanguage) return;
+
+    const newLanguage: AvailableLanguages =
+      currentLanguage === "en" ? "pt" : "en";
+    const destination = localizePath(pathname, newLanguage as Locale);
+
     document.cookie = `portfolio-language=${newLanguage}; path=/; max-age=31536000; samesite=lax`;
-    router.push(localizePath(pathname, newLanguage as Locale));
+    setRequestedLanguage(newLanguage);
+    refreshAfterNavigation.current = destination;
+    startTransition(() => {
+      router.push(destination, { scroll: false });
+    });
   };
 
   return (
@@ -51,6 +93,7 @@ export const LanguageProvider = ({
       value={{
         currentLanguage,
         toggleLanguage,
+        isChangingLanguage,
         content,
         localePath: (path) => localizePath(path, currentLanguage as Locale),
       }}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Row, Text, useToast } from "@once-ui-system/core";
+import { Text, useToast } from "@once-ui-system/core";
 import { socialSharing } from "@/resources";
 import { useLanguage } from "@/components/LanguageContext";
 import styles from "./ShareSection.module.scss";
@@ -94,14 +94,12 @@ export function ShareSection({ title, url }: ShareSectionProps) {
   };
   const t = i18n[currentLanguage];
 
-  if (!socialSharing.display) return null;
-
   /* Web Share API — Native OS sheet on mobile */
   const handleNativeShare = useCallback(async () => {
     if (navigator.share) {
       try {
         await navigator.share({ title, url });
-      } catch (err) {
+      } catch {
         console.log("Compartilhamento cancelado ou não suportado.");
       }
     } else {
@@ -119,6 +117,8 @@ export function ShareSection({ title, url }: ShareSectionProps) {
       addToast({ variant: "danger", message: t.error });
     }
   }, [url, t, addToast]);
+
+  if (!socialSharing.display) return null;
 
   const enabledKeys = Object.entries(socialSharing.platforms)
     .filter(([k, v]) => v && k !== "copyLink" && k in PLATFORMS)
