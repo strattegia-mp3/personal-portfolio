@@ -1,7 +1,11 @@
-import { Media, MasonryGrid, RevealFx, Schema } from "@once-ui-system/core";
+import { Media, MasonryGrid, RevealFx, Schema, SmartLink } from "@once-ui-system/core";
 import { baseURL } from "@/resources";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
 import type { ContentTranslation } from "@/resources/content-i18n";
+import { getArtworkBySource } from "@/resources/artworks";
+import { localizedPath } from "@/utils/localeServer";
+import type { Locale } from "@/utils/locale";
+import styles from "./GalleryView.module.scss";
 
 const OG_IMAGE = "/images/og/about.webp";
 
@@ -13,8 +17,10 @@ interface GalleryImage {
 
 export default function GalleryView({
   content,
+  locale,
 }: {
   content: ContentTranslation;
+  locale: Locale;
 }) {
   const { gallery, person } = content;
 
@@ -30,11 +36,11 @@ export default function GalleryView({
         baseURL={baseURL}
         title={gallery.title}
         description={gallery.description}
-        path={gallery.path}
+        path={localizedPath(gallery.path, locale)}
         image={OG_IMAGE}
         author={{
           name: person.name,
-          url: `${baseURL}${gallery.path}`,
+          url: `${baseURL}${localizedPath(gallery.path, locale)}`,
           image: `${baseURL}${person.avatar}`,
         }}
       />
@@ -46,6 +52,21 @@ export default function GalleryView({
           if (image.orientation === "square") ratio = "1 / 1";
 
           const cascadeDelay = 0.5 + (index % 3) * 0.1;
+          const artwork = getArtworkBySource(image.src);
+
+          const media = (
+            <Media
+              enlarge={!artwork}
+              // Only the first visible image competes for the initial viewport.
+              // The remaining images keep native lazy loading to protect the LCP.
+              priority={index === 0}
+              sizes="(max-width: 560px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              radius="l"
+              aspectRatio={ratio}
+              src={image.src}
+              alt={artwork ? artwork[locale].alt : image.alt}
+            />
+          );
 
           return (
             <RevealFx
@@ -53,17 +74,18 @@ export default function GalleryView({
               translateY="16"
               delay={cascadeDelay}
             >
-              <Media
-                enlarge
-                // Only the first visible image competes for the initial viewport.
-                // The remaining images keep native lazy loading to protect the LCP.
-                priority={index === 0}
-                sizes="(max-width: 560px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                radius="l"
-                aspectRatio={ratio}
-                src={image.src}
-                alt={image.alt}
-              />
+              {artwork ? (
+                <SmartLink
+                  unstyled
+                  className={styles.artworkLink}
+                  href={localizedPath(`/gallery/${artwork.slug}`, locale)}
+                  aria-label={artwork[locale].title}
+                >
+                  {media}
+                </SmartLink>
+              ) : (
+                media
+              )}
             </RevealFx>
           );
         })}

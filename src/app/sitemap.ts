@@ -1,5 +1,6 @@
 import { getPosts } from "@/utils/utils";
 import { baseURL, routes as routesConfig } from "@/resources";
+import { ARTWORKS } from "@/resources/artworks";
 import { locales, localizePath } from "@/utils/locale";
 
 export default async function sitemap() {
@@ -43,5 +44,22 @@ export default async function sitemap() {
     })),
   );
 
-  return [...routes, ...blogs, ...works];
+  const institutionalRoutes = ["/editorial", "/privacy"];
+  const institutionalPages = institutionalRoutes.flatMap((route) =>
+    locales.map((locale) => ({
+      url: `${baseURL}${localizePath(route, locale)}`,
+      changeFrequency: "monthly" as const,
+      priority: route === "/editorial" ? 0.5 : 0.3,
+    })),
+  );
+
+  const artworks = ARTWORKS.flatMap((artwork) =>
+    locales.map((locale) => ({
+      url: `${baseURL}${localizePath(`/gallery/${artwork.slug}`, locale)}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  );
+
+  return [...routes, ...institutionalPages, ...artworks, ...blogs, ...works];
 }

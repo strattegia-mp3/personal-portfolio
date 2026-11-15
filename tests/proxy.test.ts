@@ -9,6 +9,13 @@ describe("critical locale routes", () => {
     });
   });
 
+  it("rewrites Portuguese artwork routes", () => {
+    expect(resolveLocaleRoute("/pt/gallery/caos-gentil")).toEqual({
+      locale: "pt",
+      destination: "/gallery/caos-gentil",
+    });
+  });
+
   it("keeps default routes unprefixed", () => {
     expect(resolveLocaleRoute("/work")).toEqual({
       locale: null,
