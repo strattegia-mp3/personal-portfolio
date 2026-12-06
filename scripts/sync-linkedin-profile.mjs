@@ -14,7 +14,7 @@ if (!accessToken) {
   process.exit(0);
 }
 
-const response = await fetch("https://api.linkedin.com/rest/userinfo", {
+const response = await fetch("https://api.linkedin.com/v2/userinfo", {
   headers: {
     Authorization: `Bearer ${accessToken}`,
     "LinkedIn-Version": "202401",
