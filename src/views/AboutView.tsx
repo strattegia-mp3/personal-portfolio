@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import {
   Avatar,
@@ -19,17 +21,12 @@ import styles from "@/components/about/about.module.scss";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
 import { CVDownload } from "@/components/about/CVDownload";
 import GitHubActivity from "@/components/github/GitHubActivity";
-import type { ContentTranslation } from "@/resources/content-i18n";
-import type { Locale } from "@/utils/locale";
+import { useLanguage } from "@/components/LanguageContext";
 
 const OG_IMAGE = "/images/og/about.webp";
 
-interface AboutViewProps {
-  content: ContentTranslation;
-  locale: Locale;
-}
-
-export default function AboutView({ content, locale }: AboutViewProps) {
+export default function AboutView() {
+  const { content, currentLanguage } = useLanguage();
   const { person, about, social } = content;
 
   const structure = [
@@ -183,7 +180,7 @@ export default function AboutView({ content, locale }: AboutViewProps) {
                   onBackground="brand-weak"
                 />
                 <Row paddingX="8">
-                  {locale === "pt"
+                  {currentLanguage === "pt"
                     ? "Agendar conversa"
                     : "Schedule a call"}
                 </Row>

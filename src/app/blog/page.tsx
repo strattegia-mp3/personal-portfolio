@@ -28,13 +28,6 @@ export async function generateMetadata() {
 }
 
 export default async function BlogPage() {
-  const locale = await requestLocale();
   const blogPosts = getPosts(["src", "app", "blog", "posts"]);
-  return (
-    <BlogView
-      posts={toPostListItems(blogPosts)}
-      content={i18nContent[locale]}
-      locale={locale}
-    />
-  );
+  return <BlogView posts={toPostListItems(blogPosts)} />;
 }

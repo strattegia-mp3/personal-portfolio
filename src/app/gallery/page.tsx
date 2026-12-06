@@ -27,6 +27,5 @@ export async function generateMetadata() {
 }
 
 export default async function Gallery() {
-  const locale = await requestLocale();
-  return <GalleryView content={i18nContent[locale]} locale={locale} />;
+  return <GalleryView />;
 }

@@ -1,18 +1,20 @@
+"use client";
+
 import { Column, Heading, RevealFx, Schema } from "@once-ui-system/core";
 import { baseURL } from "@/resources";
 import { ProjectFilter } from "@/components/work/ProjectFilter";
 import type { ProjectData } from "@/components/work/Projects";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
-import type { ContentTranslation } from "@/resources/content-i18n";
+import { useLanguage } from "@/components/LanguageContext";
 
 const OG_IMAGE = "/images/og/about.webp";
 
 interface WorkViewProps {
   posts: ProjectData[];
-  content: ContentTranslation;
 }
 
-export default function WorkView({ posts, content }: WorkViewProps) {
+export default function WorkView({ posts }: WorkViewProps) {
+  const { content } = useLanguage();
   const { work, person, about } = content;
 
   return (

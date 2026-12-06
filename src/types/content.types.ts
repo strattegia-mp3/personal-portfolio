@@ -347,6 +347,8 @@ export interface Repo {
  * @description Dynamic Data & API (GitHub)
  */
 export interface GitHubData {
+  /** GitHub account used to retrieve the activity */
+  username: string;
   /** Total number of contributions in the given period */
   totalContributions: number;
   /** Weekly contribution data */

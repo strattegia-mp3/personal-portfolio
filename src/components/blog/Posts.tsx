@@ -75,7 +75,7 @@ export function Posts({
         >
           {displayedBlogs.map((post, idx) => (
             <Post
-              key={post.slug}
+              key={`post-${post.slug}`}
               post={post}
               thumbnail={thumbnail}
               direction={direction}

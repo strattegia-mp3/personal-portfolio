@@ -19,9 +19,8 @@ import { LanguageProvider } from "@/components/LanguageContext";
 import { ClientOnlyWidgets } from "@/components/client/ClientOnlyWidgets";
 import type { SearchEntry } from "@/components/search/types";
 import { baseURL, effects, fonts, style, dataStyle, home } from "@/resources";
-import { i18nContent } from "@/resources/content-i18n";
 import { getPosts, type MdxPost } from "@/utils/utils";
-import { requestLocale, requestNonce } from "@/utils/localeServer";
+import { requestNonce } from "@/utils/localeServer";
 import { Viewport } from "next";
 
 const OG_IMAGE = "/images/og/about.webp";
@@ -121,12 +120,12 @@ export async function generateMetadata() {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [locale, nonce] = await Promise.all([requestLocale(), requestNonce()]);
+  const nonce = await requestNonce();
   return (
     <Flex
       suppressHydrationWarning
       as="html"
-      lang={locale === "pt" ? "pt-BR" : "en-US"}
+      lang="en-US"
       fillWidth
       className={classNames(
         fonts.heading.variable,
@@ -156,7 +155,7 @@ export default async function RootLayout({
         />
       </head>
       <Providers>
-        <LanguageProvider initialLanguage={locale} content={i18nContent[locale]}>
+        <LanguageProvider>
           <Column
             as="body"
             background="page"

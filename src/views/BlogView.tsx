@@ -1,20 +1,20 @@
+"use client";
+
 import { Column, Heading, RevealFx, Schema, Text } from "@once-ui-system/core";
 import { baseURL } from "@/resources";
 import { Posts, PostData } from "@/components/blog/Posts";
 import { DynamicTabTitle } from "@/components/i18n/DynamicTabTitle";
 import { Mailchimp } from "@/components/Mailchimp";
-import type { ContentTranslation } from "@/resources/content-i18n";
-import type { Locale } from "@/utils/locale";
+import { useLanguage } from "@/components/LanguageContext";
 
 const OG_IMAGE = "/images/og/about.webp";
 
 interface BlogViewProps {
   posts: PostData[];
-  content: ContentTranslation;
-  locale: Locale;
 }
 
-export default function BlogView({ posts, content, locale }: BlogViewProps) {
+export default function BlogView({ posts }: BlogViewProps) {
+  const { content, currentLanguage } = useLanguage();
   const { blog, person } = content;
 
   // Encontra o post marcado com highlight e separa do resto para impedir
@@ -102,7 +102,7 @@ export default function BlogView({ posts, content, locale }: BlogViewProps) {
               {normalPosts.length > 2 && (
                 <>
                   <Heading as="h2" variant="heading-strong-xl" marginLeft="l">
-                    {locale === "pt"
+                    {currentLanguage === "pt"
                       ? "Artigos anteriores"
                       : "Earlier posts"}
                   </Heading>
@@ -127,7 +127,7 @@ export default function BlogView({ posts, content, locale }: BlogViewProps) {
               {normalPosts.length > 3 && (
                 <>
                   <Heading as="h2" variant="heading-strong-xl" marginLeft="l">
-                    {locale === "pt"
+                    {currentLanguage === "pt"
                       ? "Artigos anteriores"
                       : "Earlier posts"}
                   </Heading>

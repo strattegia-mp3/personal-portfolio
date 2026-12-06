@@ -27,6 +27,5 @@ export async function generateMetadata() {
 }
 
 export default async function About() {
-  const locale = await requestLocale();
-  return <AboutView content={i18nContent[locale]} locale={locale} />;
+  return <AboutView />;
 }

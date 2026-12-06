@@ -71,8 +71,6 @@ export default async function Home() {
       <HomeView
         blogPosts={toPostListItems(sortedBlogPosts)}
         projectPosts={toProjectListItems(sortedProjects)}
-        content={i18nContent[locale]}
-        locale={locale}
       />
     </>
   );

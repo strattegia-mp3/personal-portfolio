@@ -1,17 +1,22 @@
 import { Line, Row, Text } from "@once-ui-system/core";
 import type { ContentTranslation } from "@/types";
 import { PERSON, SOCIAL, PATHS, OG_IMAGE, GALLERY_IMAGES } from "./shared";
+import { PROFILE_DATABASE } from "../profile-database";
 
 export const en: ContentTranslation = {
-  person: { ...PERSON, languages: ["Portuguese", "English", "Spanish"] },
+  person: {
+    ...PERSON,
+    role: PROFILE_DATABASE.headline.en,
+    languages: ["Portuguese", "English", "Spanish"],
+  },
   social: [...SOCIAL],
   newsletter: {
     display: true,
-    title: <>Subscribe to my Newsletter</>,
+    title: <>A letter for thinking through the digital</>,
     description: (
       <>
-        Sharing weekly insights at the intersection of Full Stack development,
-        Artificial Intelligence, and the social impact startup ecosystem.
+        Occasional essays and notes on technology, identity, memory, and
+        making — for those who believe innovation can be a more human practice.
       </>
     ),
   },
@@ -65,205 +70,43 @@ export const en: ContentTranslation = {
       title: "Who I Am",
       description: (
         <>
-          I am driven by curiosity and a passion for solving complex problems
-          through technology. As a Computer Science student and CEO of
-          MythMirror, I lead initiatives aimed at democratizing access to
-          education, health, and finance.
+          {PROFILE_DATABASE.about.en[0]}
           <br />
           <br />
-          My technical foundation was built at CEMI Gama, where I won 1st Place
-          in the &quot;Entrepreneur of the Future&quot; award (Sebrae-2022) and excelled
-          in robotics. Today, I deepen my knowledge in AI, Cybersecurity, and
-          Software Architecture.
+          {PROFILE_DATABASE.about.en[1]}
         </>
       ),
     },
     work: {
       display: true,
-      title: "Work Experience",
-      experiences: [
-        {
-          company: "RenderUp",
-          timeframe: "Mar 2026 - Present",
-          role: "Co-founder & Head of Technology",
-          achievements: [
-            <>
-              Responsible for the entire technological infrastructure and IT
-              governance of the post-production and motion design agency.
-            </>,
-            <>
-              Implemented process automations using AI and Prompt Engineering,
-              optimizing workflows from onboarding to final rendering.
-            </>,
-            <>
-              Structured agile workflows to guarantee scalability and visual
-              excellence.
-            </>,
-          ],
-          images: [],
-        },
-        {
-          company: "MythMirror",
-          timeframe: "Jan 2023 - Present",
-          role: "Founder & CEO",
-          achievements: [
-            <>
-              Strategic leadership in creating digital impact ecosystems:
-              Orpheus (music), Midas (finance), Athens (education), and
-              Asclepius (health).
-            </>,
-            <>
-              Full product lifecycle management with agile methodologies to
-              deliver accessible and innovative solutions.
-            </>,
-            <>
-              Coordination of multidisciplinary teams merging Full Stack
-              development with business acumen and social responsibility.
-            </>,
-          ],
-          images: [],
-        },
-        {
-          company: "SL Desenv. e Qualidade de Software",
-          timeframe: "Jan 2026 - May 2026",
-          role: "QA Test Automation Intern",
-          achievements: [
-            <>
-              Developed and maintained automated test scripts in .NET (C#) with
-              Selenium WebDriver and NUnit.
-            </>,
-            <>
-              Applied BDD by writing Gherkin scenarios and executing them via
-              Reqnroll, ensuring alignment between business rules and technical
-              coverage.
-            </>,
-            <>
-              Automated operational routines and optimized performance and
-              accessibility of the platforms.
-            </>,
-          ],
-          images: [],
-        },
-        {
-          company: "SL Desenv. e Qualidade de Software",
-          timeframe: "May 2023 - Dec 2023",
-          role: "Junior Full Stack Developer",
-          achievements: [
-            <>
-              Intensive Backend development and RESTful API creation with native
-              MongoDB integration.
-            </>,
-            <>
-              Architecture of two complete applications using React.js and
-              TailwindCSS with PWA performance optimization.
-            </>,
-          ],
-          images: [],
-        },
-      ],
+      title: PROFILE_DATABASE.career.en.workTitle,
+      experiences: PROFILE_DATABASE.career.en.experiences.map((experience) => ({
+        ...experience,
+        achievements: [...experience.achievements],
+        images: [],
+      })),
     },
     studies: {
       display: true,
-      title: "Education",
-      institutions: [
-        {
-          name: "Computer Science - Estácio",
-          description: (
-            <>
-              B.S. in Computer Science (2025-2029). Focus on AI, Data Science,
-              Cloud Computing, and Software Engineering.
-            </>
-          ),
-        },
-        {
-          name: "IT Technical High School - CEMI Gama",
-          description: (
-            <>
-              Technical High School in IT (2021-2023). Awards: 1st Place
-              Entrepreneur of the Future (Sebrae), 2nd Place EXPOCEMI, 3rd Place
-              Interschool Robotics Tournament.
-            </>
-          ),
-        },
-      ],
+      title: PROFILE_DATABASE.career.en.educationTitle,
+      institutions: PROFILE_DATABASE.career.en.education.map((institution) => ({
+        ...institution,
+      })),
     },
     technical: {
       display: true,
-      title: "Tech Arsenal",
-      skills: [
-        {
-          title: "Development & Architecture",
-          description: (
-            <>Mastery of modern stacks for scalable and robust applications.</>
-          ),
-          tags: [
-            { name: "JavaScript", icon: "javascript" },
-            { name: "TypeScript", icon: "typescript" },
-            { name: "C#", icon: "csharp" },
-            { name: "Python", icon: "python" },
-            { name: "Java", icon: "java" },
-            { name: "React.js", icon: "react" },
-            { name: "Node.js", icon: "nodedotjs" },
-            { name: "TailwindCSS", icon: "tailwind" },
-            { name: "OOP", icon: "code" },
-            { name: "System Architecture", icon: "server" },
-          ],
-          images: [],
-        },
-        {
-          title: "Quality & Automation (QA)",
-          description: (
-            <>
-              Ensuring stability through testing and intelligent process
-              automation.
-            </>
-          ),
-          tags: [
-            { name: "Cypress", icon: "cypress" },
-            { name: "Selenium WebDriver", icon: "selenium" },
-            { name: "NUnit", icon: "test" },
-            { name: "BDD / Gherkin", icon: "check" },
-            { name: "Artificial Intelligence", icon: "robot" },
-            { name: "Prompt Engineering", icon: "terminal" },
-            { name: "Operational Automation", icon: "gears" },
-          ],
-          images: [],
-        },
-        {
-          title: "Data, Networks & Infrastructure",
-          description: (
-            <>Data and hardware management to support intelligent decisions.</>
-          ),
-          tags: [
-            { name: "MongoDB", icon: "mongodb" },
-            { name: "SQL", icon: "database" },
-            { name: "Git/GitHub", icon: "githubAlt" },
-            { name: "Linux", icon: "linux" },
-            { name: "Networking & Hardware", icon: "wifi" },
-            { name: "Maker & 3D Printing", icon: "cubes" },
-          ],
-          images: [],
-        },
-        {
-          title: "Management & Soft Skills",
-          description: <>Leadership and methodologies to drive innovation.</>,
-          tags: [
-            { name: "Entrepreneurship", icon: "rocket" },
-            { name: "Leadership", icon: "user" },
-            { name: "Project Management", icon: "chart" },
-            { name: "Agile Methodologies", icon: "lightning" },
-            { name: "Problem Solving", icon: "puzzle" },
-            { name: "Effective Communication", icon: "chat" },
-          ],
-          images: [],
-        },
-      ],
+      title: PROFILE_DATABASE.career.en.skillsTitle,
+      skills: PROFILE_DATABASE.career.en.skills.map((skill) => ({
+        ...skill,
+        tags: skill.tags.map((name) => ({ name })),
+        images: [],
+      })),
     },
     github: {
       display: true,
       username: "strattegia-mp3", // Seu username
       title: "GitHub Activity",
-      contributions: "contributions in the last year",
+      contributions: "contributions this year",
       repos: "Featured Repositories",
       stars: "stars",
       forks: "forks",

@@ -28,12 +28,6 @@ export async function generateMetadata() {
 }
 
 export default async function WorkPage() {
-  const locale = await requestLocale();
   const projectPosts = getPosts(["src", "app", "work", "projects"]);
-  return (
-    <WorkView
-      posts={toProjectListItems(projectPosts)}
-      content={i18nContent[locale]}
-    />
-  );
+  return <WorkView posts={toProjectListItems(projectPosts)} />;
 }

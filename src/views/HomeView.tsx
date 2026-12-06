@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Heading,
   Text,
@@ -16,22 +18,18 @@ import type { ProjectData } from "@/components/work/Projects";
 import { Posts } from "@/components/blog/Posts";
 import { Projects } from "@/components/work/Projects";
 import { Mailchimp } from "@/components/Mailchimp";
-import type { ContentTranslation } from "@/resources/content-i18n";
-import { Locale, localizePath } from "@/utils/locale";
+import { useLanguage } from "@/components/LanguageContext";
 
 interface HomeViewProps {
   blogPosts: PostData[];
   projectPosts: ProjectData[];
-  content: ContentTranslation;
-  locale: Locale;
 }
 
 export default function HomeView({
   blogPosts,
   projectPosts,
-  content,
-  locale,
 }: HomeViewProps) {
+  const { content, currentLanguage, localePath } = useLanguage();
   const { home, about, person, blog } = content;
 
   return (
@@ -93,7 +91,7 @@ export default function HomeView({
                 onBackground="neutral-strong"
                 textVariant="label-default-s"
                 arrow={false}
-                href={localizePath(home.featured.href, locale)}
+                href={localePath(home.featured.href)}
               >
                 <Row paddingY="2">{home.featured.title}</Row>
               </Badge>
@@ -133,7 +131,7 @@ export default function HomeView({
               <Button
                 id="about"
                 data-border="rounded"
-                href={localizePath(about.path, locale)}
+                href={localePath(about.path)}
                 variant="secondary"
                 size="m"
                 weight="default"
@@ -154,7 +152,7 @@ export default function HomeView({
                     />
                   )}
 
-                  {locale === "pt" ? "Minha Jornada" : "My Journey"}
+                  {currentLanguage === "pt" ? "Minha Jornada" : "My Journey"}
                 </Row>
               </Button>
 
@@ -168,7 +166,7 @@ export default function HomeView({
                   weight="default"
                   prefixIcon="calendar"
                 >
-                  {locale === "pt"
+                  {currentLanguage === "pt"
                     ? "Agendar conversa"
                     : "Schedule a call"}
                 </Button>
@@ -180,79 +178,74 @@ export default function HomeView({
 
       {/* ─── Conteúdo Abaixo da Dobra ─── */}
       <Column fillWidth gap="xl" style={{ display: "contents" }}>
-        <RevealFx translateY="12" delay={0.2}>
-          <Projects range={[1, 1]} posts={projectPosts} />
-        </RevealFx>
+        {/* These cards must remain in the initial document flow. Wrapping the
+            whole collection in RevealFx can leave it hidden when its observer
+            misses a layout update after navigation. */}
+        <Projects range={[1, 1]} posts={projectPosts} />
 
         {routes["/blog"] && (
-          <RevealFx translateY="12" delay={0.25}>
-            <Column fillWidth gap="24" marginBottom="s">
-              <Row fillWidth paddingRight="64">
-                <Line maxWidth={48} />
+          <Column fillWidth gap="24" marginBottom="s">
+            <Row fillWidth paddingRight="64">
+              <Line maxWidth={48} />
+            </Row>
+            <Row fillWidth gap="24" s={{ direction: "column" }}>
+              <Row flex={1} paddingLeft="l" paddingTop="24">
+                <Heading as="h2" variant="display-strong-xs" wrap="balance">
+                  {blog.title}
+                </Heading>
               </Row>
-              <Row fillWidth gap="24" s={{ direction: "column" }}>
-                <Row flex={1} paddingLeft="l" paddingTop="24">
-                  <Heading as="h2" variant="display-strong-xs" wrap="balance">
-                    {blog.title}
-                  </Heading>
-                </Row>
-                <Column flex={3} gap="24" paddingX="20">
-                  {/* ⚡ Separação de Destaque na Home */}
-                  {(() => {
-                    const highlightedPosts = blogPosts.filter(
-                      (p) =>
-                        p.metadata.highlight === "true" ||
-                        p.metadata.highlight === true,
-                    );
-                    const highlightedPost =
-                      highlightedPosts.length > 0 ? highlightedPosts[0] : null;
-                    const normalPosts = blogPosts.filter(
-                      (p) => p.slug !== highlightedPost?.slug,
-                    );
+              <Column flex={3} gap="24" paddingX="20">
+                {/* Separação de destaque preservada sem bloquear a renderização. */}
+                {(() => {
+                  const highlightedPosts = blogPosts.filter(
+                    (p) =>
+                      p.metadata.highlight === "true" ||
+                      p.metadata.highlight === true,
+                  );
+                  const highlightedPost =
+                    highlightedPosts.length > 0 ? highlightedPosts[0] : null;
+                  const normalPosts = blogPosts.filter(
+                    (p) => p.slug !== highlightedPost?.slug,
+                  );
 
-                    return highlightedPost ? (
-                      <>
-                        <Posts
-                          range={[1, 1]}
-                          posts={[highlightedPost]}
-                          thumbnail
-                          showDate={false}
-                        />
-                        {normalPosts.length > 0 && (
-                          <Posts
-                            range={[1, 2]}
-                            posts={normalPosts}
-                            columns="2"
-                            showDate={false}
-                          />
-                        )}
-                      </>
-                    ) : (
+                  return highlightedPost ? (
+                    <>
                       <Posts
-                        range={[1, 2]}
-                        posts={normalPosts}
+                        range={[1, 1]}
+                        posts={[highlightedPost]}
                         thumbnail
                         showDate={false}
                       />
-                    );
-                  })()}
-                </Column>
-              </Row>
-              <Row fillWidth paddingLeft="64" horizontal="end">
-                <Line maxWidth={48} />
-              </Row>
-            </Column>
-          </RevealFx>
+                      {normalPosts.length > 0 && (
+                        <Posts
+                          range={[1, 2]}
+                          posts={normalPosts}
+                          columns="2"
+                          showDate={false}
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <Posts
+                      range={[1, 2]}
+                      posts={normalPosts}
+                      thumbnail
+                      showDate={false}
+                    />
+                  );
+                })()}
+              </Column>
+            </Row>
+            <Row fillWidth paddingLeft="64" horizontal="end">
+              <Line maxWidth={48} />
+            </Row>
+          </Column>
         )}
 
         {/* Projetos restantes */}
-        <RevealFx translateY="12" delay={0.3}>
-          <Projects range={[2]} posts={projectPosts} />
-        </RevealFx>
+        <Projects range={[2]} posts={projectPosts} />
 
-        <RevealFx translateY="12" delay={0.35}>
-          <Mailchimp />
-        </RevealFx>
+        <Mailchimp />
       </Column>
     </Column>
   );

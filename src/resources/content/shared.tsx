@@ -1,3 +1,5 @@
+import { PROFILE_DATABASE } from "../profile-database";
+
 /**
  * shared.tsx — Data that is identical in both languages (no translation needed).
  * Keeping it here prevents duplication across pt.tsx / en.tsx.
@@ -23,7 +25,7 @@ export const SOCIAL = [
   {
     name: "LinkedIn",
     icon: "linkedin",
-    link: "https://www.linkedin.com/in/victor-jrocha",
+    link: PROFILE_DATABASE.links.linkedIn,
     essential: true,
   },
   {

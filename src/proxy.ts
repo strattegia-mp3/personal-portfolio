@@ -47,21 +47,17 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  if (!localeRoute.locale) {
+  if (localeRoute.locale) {
+    // Keep links previously shared with a locale prefix working, without
+    // maintaining a second public route tree for each language.
     return withSecurityHeaders(
-      NextResponse.next({ request: { headers: requestHeaders } }),
+      NextResponse.redirect(new URL(localeRoute.destination, request.url), 308),
       csp,
     );
   }
 
-  requestHeaders.set("x-portfolio-locale", localeRoute.locale);
-
-  // Constructing a new URL keeps the public locale prefix in the browser
-  // while routing the request to the matching unprefixed App Router page.
-  const destination = new URL(localeRoute.destination, request.url);
-
   return withSecurityHeaders(
-    NextResponse.rewrite(destination, { request: { headers: requestHeaders } }),
+    NextResponse.next({ request: { headers: requestHeaders } }),
     csp,
   );
 }
