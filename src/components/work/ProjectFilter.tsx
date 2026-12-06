@@ -30,30 +30,51 @@ export function ProjectFilter({ posts }: ProjectFilterProps) {
   const [active, setActive] = useState<string>("*");
 
   const t = {
-    pt: { all: "Todos" },
-    en: { all: "All" },
+    pt: {
+      all: "Todos",
+      filterLabel: "Filtrar projetos por especialidade",
+      results: (count: number, tag: string) =>
+        `${count} ${count === 1 ? "projeto" : "projetos"} em ${tag}`,
+      noProjects: "Nenhum projeto nesta categoria.",
+    },
+    en: {
+      all: "All",
+      filterLabel: "Filter projects by specialty",
+      results: (count: number, tag: string) =>
+        `${count} ${count === 1 ? "project" : "projects"} in ${tag}`,
+      noProjects: "No projects in this category.",
+    },
   }[currentLanguage];
 
-  const visiblePosts = posts
-    .filter((p) => !p.metadata.draft)
-    .sort(
-      (a, b) =>
-        new Date(b.metadata.publishedAt).getTime() -
-        new Date(a.metadata.publishedAt).getTime(),
-    );
+  const visiblePosts = useMemo(
+    () =>
+      posts
+        .filter((p) => !p.metadata.draft)
+        .sort(
+          (a, b) =>
+            new Date(b.metadata.publishedAt).getTime() -
+            new Date(a.metadata.publishedAt).getTime(),
+        ),
+    [posts],
+  );
 
   /* Collect unique normalised tags */
   const tags = useMemo(() => {
-    const set = new Set<string>();
+    const counts = new Map<string, number>();
     visiblePosts.forEach((p) => {
       const raw =
         currentLanguage === "pt"
           ? p.metadata.tag_pt || p.metadata.tag
           : p.metadata.tag_en || p.metadata.tag;
-      if (raw) set.add(normTag(raw));
+      if (raw) {
+        const normalized = normTag(raw);
+        counts.set(normalized, (counts.get(normalized) ?? 0) + 1);
+      }
     });
-    // 👈 Inserimos o "*" como o primeiro item da lista de tags
-    return ["*", ...Array.from(set).sort()];
+    return ["*", ...Array.from(counts.keys()).sort()].map((tag) => ({
+      name: tag,
+      count: tag === "*" ? visiblePosts.length : (counts.get(tag) ?? 0),
+    }));
   }, [visiblePosts, currentLanguage]);
 
   const filtered = useMemo(
@@ -72,17 +93,17 @@ export function ProjectFilter({ posts }: ProjectFilterProps) {
 
   return (
     <>
-      {/* ── Pill filter bar ──────────────────────────────── */}
-      <Row
-        fillWidth
-        gap="8"
-        wrap
-        horizontal="center"
-        marginBottom="l"
-        paddingX="l"
-      >
-        {tags.map((tag) => {
-          // 👈 Aqui nós traduzimos o "*" visualmente para o usuário
+      <nav className={styles.filterPanel} aria-label={t.filterLabel}>
+        <div className={styles.filterHeader}>
+          <Text variant="body-default-s" onBackground="neutral-weak">
+            {t.filterLabel}
+          </Text>
+          <Text className={styles.resultCount} variant="body-default-s">
+            {t.results(filtered.length, active === "*" ? t.all : active)}
+          </Text>
+        </div>
+        <Row fillWidth gap="8" wrap horizontal="center">
+        {tags.map(({ name: tag, count }) => {
           const displayLabel = tag === "*" ? t.all : tag;
 
           return (
@@ -92,7 +113,8 @@ export function ProjectFilter({ posts }: ProjectFilterProps) {
               className={`${styles.pill} ${active === tag ? styles.pillActive : ""}`}
               aria-pressed={active === tag}
             >
-              {displayLabel}
+              <span>{displayLabel}</span>
+              <span className={styles.pillCount} aria-hidden="true">{count}</span>
               {active === tag && (
                 <motion.span
                   className={styles.pillIndicator}
@@ -103,7 +125,8 @@ export function ProjectFilter({ posts }: ProjectFilterProps) {
             </button>
           );
         })}
-      </Row>
+        </Row>
+      </nav>
 
       {/* ── Animated project list ────────────────────────── */}
       <motion.div className={styles.projectList} layout>
@@ -139,6 +162,11 @@ export function ProjectFilter({ posts }: ProjectFilterProps) {
                 }
                 link={post.metadata.link || ""}
                 repository={post.metadata.repository}
+                tag={
+                  currentLanguage === "pt"
+                    ? post.metadata.tag_pt || post.metadata.tag
+                    : post.metadata.tag_en || post.metadata.tag
+                }
               />
             </motion.div>
           ))}
@@ -148,9 +176,7 @@ export function ProjectFilter({ posts }: ProjectFilterProps) {
       {filtered.length === 0 && (
         <Row fillWidth horizontal="center" paddingY="xl">
           <Text variant="body-default-m" onBackground="neutral-weak">
-            {currentLanguage === "pt"
-              ? "Nenhum projeto nesta categoria."
-              : "No projects in this category."}
+            {t.noProjects}
           </Text>
         </Row>
       )}

@@ -27,6 +27,7 @@ interface ProjectCardProps {
   avatars: { src: string }[];
   link: string;
   repository?: string;
+  tag?: string;
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
@@ -43,6 +44,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   avatars,
   link,
   repository,
+  tag,
 }) => {
   const { currentLanguage } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -56,11 +58,17 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       readCase: "Ler estudo de caso",
       viewProject: "Visitar projeto",
       viewRepo: "Repositório",
+      previousImage: "Imagem anterior",
+      nextImage: "Próxima imagem",
+      projectCategory: "Categoria do projeto",
     },
     en: {
       readCase: "Read case study",
       viewProject: "View project",
       viewRepo: "Repository",
+      previousImage: "Previous image",
+      nextImage: "Next image",
+      projectCategory: "Project category",
     },
   };
 
@@ -108,7 +116,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   }, [activeIndex, goTo]);
 
   return (
-    <Column fillWidth gap="m">
+    <article className={styles.card}>
+      <Column fillWidth gap="m">
       {validImages.length > 0 && (
         <div className={styles.carousel}>
           <div
@@ -120,7 +129,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           >
             {validImages.map((src, idx) => (
               <div
-                key={src}
+                key={`${src}-${idx}`}
                 className={styles.slide}
                 aria-hidden={idx !== activeIndex}
                 style={{
@@ -150,7 +159,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               <button
                 className={`${styles.arrow} ${styles.arrowLeft}`}
                 onClick={() => goTo(activeIndex - 1)}
-                aria-label="Imagem anterior"
+                aria-label={t.previousImage}
                 tabIndex={0}
               >
                 <svg
@@ -173,7 +182,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               <button
                 className={`${styles.arrow} ${styles.arrowRight}`}
                 onClick={() => goTo(activeIndex + 1)}
-                aria-label="Próxima imagem"
+                aria-label={t.nextImage}
                 tabIndex={0}
               >
                 <svg
@@ -199,7 +208,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             <div className={styles.dots} role="tablist" aria-label="Slides">
               {validImages.map((_, idx) => (
                 <button
-                  key={idx}
+                  key={`slide-${idx}`}
                   role="tab"
                   aria-selected={idx === activeIndex}
                   aria-label={`Slide ${idx + 1}`}
@@ -213,13 +222,27 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       )}
 
       <Flex
-        s={{ direction: "column" }}
+        direction="column"
         fillWidth
         paddingX="s"
         paddingTop="12"
         paddingBottom="24"
         gap="l"
       >
+        {(tag || avatars?.length > 0) && (
+          <div className={styles.cardMeta}>
+            {tag && (
+              <span className={styles.category} aria-label={t.projectCategory}>
+                {tag}
+              </span>
+            )}
+
+            {avatars?.length > 0 && (
+              <AvatarGroup avatars={avatars} size="m" reverse />
+            )}
+          </div>
+        )}
+
         {displayTitle && (
           <Flex flex={5}>
             <Heading as="h2" wrap="balance" variant="heading-strong-xl">
@@ -228,14 +251,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           </Flex>
         )}
 
-        {(avatars?.length > 0 ||
-          displayDescription?.trim() ||
-          hasCaseStudy) && (
+        {(displayDescription?.trim() || hasCaseStudy || link || repository) && (
           <Column flex={7} gap="16">
-            {avatars?.length > 0 && (
-              <AvatarGroup avatars={avatars} size="m" reverse />
-            )}
-
             {displayDescription?.trim() && (
               <Text
                 wrap="balance"
@@ -246,7 +263,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               </Text>
             )}
 
-            <Flex gap="24" wrap>
+            <Flex className={styles.actions} gap="8">
               {hasCaseStudy && (
                 <SmartLink
                   suffixIcon="arrowRight"
@@ -278,6 +295,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           </Column>
         )}
       </Flex>
-    </Column>
+      </Column>
+    </article>
   );
 };

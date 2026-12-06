@@ -34,7 +34,7 @@ interface ProjectsProps {
 }
 
 export function Projects({ range, exclude, posts }: ProjectsProps) {
-  const { localePath } = useLanguage();
+  const { localePath, currentLanguage } = useLanguage();
   // Filtra drafts e excluídos
   let displayedProjects = posts.filter(
     (post) => !post.metadata.draft && !(exclude && exclude.includes(post.slug)),
@@ -58,7 +58,7 @@ export function Projects({ range, exclude, posts }: ProjectsProps) {
       {displayedProjects.map((post, index) => (
         <ProjectCard
           priority={index === 0}
-          key={post.slug}
+          key={`project-${post.slug}`}
           href={localePath(`/work/${post.slug}`)}
           images={post.metadata.images}
           title={post.metadata.title}
@@ -73,6 +73,11 @@ export function Projects({ range, exclude, posts }: ProjectsProps) {
           }
           link={post.metadata.link || ""}
           repository={post.metadata.repository}
+          tag={
+            currentLanguage === "pt"
+              ? post.metadata.tag_pt || post.metadata.tag
+              : post.metadata.tag_en || post.metadata.tag
+          }
         />
       ))}
     </Column>

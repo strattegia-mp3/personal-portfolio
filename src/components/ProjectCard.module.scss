@@ -1,5 +1,90 @@
 @use "breakpoints" as bp;
 
+.card {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-l, 16px) + 4px);
+  background: linear-gradient(
+    135deg,
+    var(--scheme-background-neutral-weak) 0%,
+    transparent 58%
+  );
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 18px 42px color-mix(in srgb, var(--scheme-background-neutral-strong) 16%, transparent);
+      transform: translateY(-3px);
+    }
+  }
+}
+
+.category {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--scheme-border-brand-weak);
+  border-radius: var(--radius-full, 999px);
+  background: color-mix(in srgb, var(--scheme-background-brand-medium) 12%, transparent);
+  color: var(--scheme-text-brand-medium);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.cardMeta {
+  align-items: center;
+  display: flex;
+  gap: var(--static-space-12);
+  justify-content: space-between;
+  min-height: 2rem;
+}
+
+.actions {
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  :global(a) {
+    flex: 0 0 auto;
+    min-height: 2.5rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--scheme-border-neutral-weak);
+    border-radius: var(--radius-m, 10px);
+    background: var(--scheme-background-neutral-weak);
+    white-space: nowrap;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  :global(a:hover) {
+    border-color: var(--scheme-border-brand-medium);
+    background: var(--scheme-background-brand-weak);
+    transform: translateY(-1px);
+  }
+
+  :global(a:focus-visible) {
+    outline: 2px solid var(--brand-solid-strong);
+    outline-offset: 2px;
+  }
+}
+
 /* ════════════════════════════════════════
    CAROUSEL
    ════════════════════════════════════════ */

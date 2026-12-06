@@ -1,30 +1,83 @@
-/* ── Filter pills ───────────────────────────────────── */
+/* ── Filter panel ───────────────────────────────────── */
+
+.filterPanel {
+  width: min(100%, 54rem);
+  margin: 0 auto var(--static-space-l, 24px);
+  padding: 1rem;
+  border: 1px solid var(--scheme-border-neutral-weak);
+  border-radius: var(--radius-l, 16px);
+  background: color-mix(in srgb, var(--scheme-background-neutral-weak) 72%, transparent);
+}
+
+.filterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.resultCount {
+  flex: 0 0 auto;
+  color: var(--scheme-text-brand-medium);
+  font-weight: 600;
+}
 
 .pill {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 6px 16px;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem 0.45rem 0.85rem;
   border-radius: 100px;
   border: 1px solid var(--scheme-border-neutral-weak);
   background: transparent;
   color: var(--scheme-text-neutral-medium);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
   overflow: hidden;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
   white-space: nowrap;
 
   &:hover {
     border-color: var(--scheme-border-neutral-medium);
     color: var(--scheme-text-neutral-strong);
+    transform: translateY(-1px);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-solid-strong);
+    outline-offset: 3px;
+  }
+}
+
+.pillCount {
+  display: inline-grid;
+  min-width: 1.35rem;
+  min-height: 1.35rem;
+  place-items: center;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-full, 999px);
+  background: var(--scheme-background-neutral-medium);
+  color: var(--scheme-text-neutral-strong);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .pillActive {
   border-color: var(--scheme-border-brand-medium) !important;
   color: var(--scheme-text-brand-medium) !important;
+}
+
+.pillActive .pillCount {
+  background: var(--scheme-background-brand-medium);
+  color: var(--scheme-text-brand-strong);
 }
 
 /* Animated background highlight (layoutId shared) */
@@ -39,9 +92,32 @@
 /* ── Project list (layout animated by framer) ─────── */
 
 .projectList {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  padding: 0 var(--static-space-l, 24px) 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  padding: 0 var(--static-space-s, 12px) 40px;
   width: 100%;
+}
+
+.projectList > div,
+.projectList :global(article) {
+  height: 100%;
+}
+
+@media (max-width: 24rem) {
+  .projectList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 32rem) {
+  .filterPanel {
+    padding: 0.75rem;
+  }
+
+  .filterHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
 }
