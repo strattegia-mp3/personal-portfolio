@@ -12,6 +12,16 @@ const nextConfig = {
   transpilePackages: ["next-mdx-remote"],
   poweredByHeader: false,
 
+  // `getPosts` reads MDX files dynamically at runtime. Include the complete
+  // collections in every traced server function so serverless deployments do
+  // not render empty project and article lists while local development works.
+  outputFileTracingIncludes: {
+    "/*": [
+      "./src/app/blog/posts/**/*.mdx",
+      "./src/app/work/projects/**/*.mdx",
+    ],
+  },
+
   // Compressão gzip/brotli de responses
   compress: true,
 

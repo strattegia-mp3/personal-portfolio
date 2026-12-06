@@ -1,12 +1,15 @@
 {
-  "source": "manual",
-  "syncedAt": null,
+  "source": "linkedin",
+  "syncedAt": "2026-12-06T05:44:04.983Z",
   "profile": {
     "name": "Victor Rocha",
     "givenName": "Victor",
     "familyName": "Rocha",
     "headline": null,
-    "picture": null,
-    "locale": null
+    "picture": "https://media.licdn.com/dms/image/v2/D4D03AQFyuWLP-g35Xg/profile-displayphoto-shrink_100_100/B4DZTgL3pJHYAU-/0/1738927996567?e=1798070400&v=beta&t=foBdbmBJ_fAMpPCmNxm1Pb0YLZxQSWNtszjinwvs7oM",
+    "locale": {
+      "country": "BR",
+      "language": "pt"
+    }
   }
 }
