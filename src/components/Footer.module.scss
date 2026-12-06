@@ -1,8 +1,41 @@
 @use "./breakpoints.scss" as breakpoints;
 
+.content {
+  min-width: 0;
+}
+
+.attribution {
+  min-width: 0;
+}
+
+.navigation {
+  min-width: 0;
+}
+
+.social {
+  flex-shrink: 0;
+}
+
+.links {
+  font-size: 0.875rem;
+}
+
+.divider {
+  width: 1px;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  background: var(--neutral-alpha-medium);
+}
+
 @media (max-width: breakpoints.$s) {
-  .mobile {
+  .content,
+  .navigation,
+  .links {
     text-align: center;
+  }
+
+  .navigation {
+    justify-content: center;
   }
 
   .builtWith {

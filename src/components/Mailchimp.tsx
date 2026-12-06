@@ -24,6 +24,8 @@ const i18n = {
     lastNamePlaceholder: "Sobrenome",
     button: "Inscrever-se",
     buttonLoading: "Enviando…",
+    cadenceNote:
+      "Sem frequência fixa e sem ruído: apenas quando houver algo que mereça uma pausa.",
     successTitle: "Confirme seu e-mail! 🎉",
     successMsg:
       "Se este endereço puder receber inscrições, você receberá um link de confirmação. Verifique sua caixa de entrada (e o spam).",
@@ -40,6 +42,8 @@ const i18n = {
     lastNamePlaceholder: "Last name",
     button: "Subscribe",
     buttonLoading: "Sending…",
+    cadenceNote:
+      "No fixed schedule and no noise: only when there is something worth pausing for.",
     successTitle: "Check your inbox! 🎉",
     successMsg:
       "If this address is eligible to subscribe, you will receive a confirmation link. Check your inbox (and spam folder).",
@@ -230,78 +234,88 @@ export const Mailchimp: React.FC<React.ComponentProps<typeof Column>> = ({
           </Text>
         </Flex>
       ) : (
-        <Flex
-          as="form"
-          fillWidth
-          maxWidth={24}
-          direction="column"
-          gap="12"
-          onSubmit={handleSubmit}
-          horizontal="center"
-          aria-label={
-            currentLanguage === "pt"
-              ? "Formulário de newsletter"
-              : "Newsletter form"
-          }
-        >
-          <Row fillWidth gap="12" s={{ direction: "column" }}>
-            <Flex flex={1} fillWidth>
-              <Input
-                id={`${id}-fname`}
-                name="FNAME"
-                type="text"
-                autoComplete="given-name"
-                placeholder={t.firstNamePlaceholder}
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                disabled={status === "loading"}
-              />
-            </Flex>
-            <Flex flex={1} fillWidth>
-              <Input
-                id={`${id}-lname`}
-                name="LNAME"
-                type="text"
-                autoComplete="family-name"
-                placeholder={t.lastNamePlaceholder}
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                disabled={status === "loading"}
-              />
-            </Flex>
-          </Row>
-
-          <Input
-            id={`${id}-email`}
-            name="EMAIL"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder={t.emailPlaceholder}
-            required
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (status === "error") {
-                setStatus("idle");
-                setErrorMsg("");
-              }
-            }}
-            disabled={status === "loading"}
-            errorMessage={status === "error" ? errorMsg : undefined}
-          />
-
-          <Button
-            type="submit"
-            size="m"
+        <>
+          <Flex
+            as="form"
             fillWidth
-            loading={status === "loading"}
-            disabled={status === "loading"}
-            aria-busy={status === "loading"}
+            maxWidth={24}
+            direction="column"
+            gap="12"
+            onSubmit={handleSubmit}
+            horizontal="center"
+            aria-label={
+              currentLanguage === "pt"
+                ? "Formulário de newsletter"
+                : "Newsletter form"
+            }
           >
-            {status === "loading" ? t.buttonLoading : t.button}
-          </Button>
-        </Flex>
+            <Row fillWidth gap="12" s={{ direction: "column" }}>
+              <Flex flex={1} fillWidth>
+                <Input
+                  id={`${id}-fname`}
+                  name="FNAME"
+                  type="text"
+                  autoComplete="given-name"
+                  placeholder={t.firstNamePlaceholder}
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  disabled={status === "loading"}
+                />
+              </Flex>
+              <Flex flex={1} fillWidth>
+                <Input
+                  id={`${id}-lname`}
+                  name="LNAME"
+                  type="text"
+                  autoComplete="family-name"
+                  placeholder={t.lastNamePlaceholder}
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  disabled={status === "loading"}
+                />
+              </Flex>
+            </Row>
+
+            <Input
+              id={`${id}-email`}
+              name="EMAIL"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder={t.emailPlaceholder}
+              required
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (status === "error") {
+                  setStatus("idle");
+                  setErrorMsg("");
+                }
+              }}
+              disabled={status === "loading"}
+              errorMessage={status === "error" ? errorMsg : undefined}
+            />
+
+            <Button
+              type="submit"
+              size="m"
+              fillWidth
+              loading={status === "loading"}
+              disabled={status === "loading"}
+              aria-busy={status === "loading"}
+            >
+              {status === "loading" ? t.buttonLoading : t.button}
+            </Button>
+          </Flex>
+          <Text
+            marginTop="12"
+            variant="body-default-xs"
+            onBackground="neutral-weak"
+            align="center"
+          >
+            {t.cadenceNote}
+          </Text>
+        </>
       )}
     </Column>
   );
