@@ -6,6 +6,7 @@
     "export": "next export",
     "build": "next build --webpack",
     "start": "next start",
+    "sync:linkedin": "node scripts/sync-linkedin-profile.mjs",
     "test": "vitest run",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix"

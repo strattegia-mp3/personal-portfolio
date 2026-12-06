@@ -295,7 +295,7 @@ export default function GitHubActivity() {
         )}
 
         <SmartLink
-          href={`https://github.com/${t.username}`}
+          href={`https://github.com/${data?.username ?? t.username}`}
           suffixIcon="arrowRight"
           className={styles.viewAllLink}
         >

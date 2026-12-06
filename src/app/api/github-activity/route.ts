@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 
-const GITHUB_USERNAME = process.env.NEXT_PUBLIC_GITHUB_USERNAME || "strattegia-mp3";
+// Keep the account identifier server-side. This lets the public portfolio use
+// a personal account without exposing configuration through the client bundle.
+const GITHUB_USERNAME =
+  process.env.GITHUB_USERNAME ||
+  process.env.NEXT_PUBLIC_GITHUB_USERNAME ||
+  "strattegia-mp3";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 
 type GitHubRepository = {
@@ -42,9 +47,9 @@ type GitHubGraphQLResponse = {
 export const revalidate = 3600;
 
 const GRAPHQL_QUERY = `
-  query($login: String!) {
+  query($login: String!, $from: DateTime!, $to: DateTime!) {
     user(login: $login) {
-      contributionsCollection {
+      contributionsCollection(from: $from, to: $to) {
         contributionCalendar {
           totalContributions
           weeks {
@@ -94,10 +99,23 @@ export async function GET() {
   };
 
   try {
+    // A calendar-year range is easier to understand than GitHub's implicit
+    // rolling 52-week window and always includes the most recent activity.
+    const now = new Date();
+    const from = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+    const to = new Date(Date.UTC(now.getUTCFullYear(), 11, 31, 23, 59, 59));
+
     const res = await fetch("https://api.github.com/graphql", {
       method: "POST",
       headers,
-      body: JSON.stringify({ query: GRAPHQL_QUERY, variables: { login: GITHUB_USERNAME } }),
+      body: JSON.stringify({
+        query: GRAPHQL_QUERY,
+        variables: {
+          login: GITHUB_USERNAME,
+          from: from.toISOString(),
+          to: to.toISOString(),
+        },
+      }),
       next: { revalidate: 3600 },
     });
 
@@ -130,6 +148,7 @@ export async function GET() {
 
     return NextResponse.json(
       {
+        username: GITHUB_USERNAME,
         totalContributions: contributionCalendar.totalContributions,
         weeks: contributionCalendar.weeks,
         repos,
